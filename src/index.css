@@ -31,24 +31,39 @@ body {
   @apply bg-ink font-sans text-white antialiased;
 }
 
-.rope-sway {
-  transform-origin: 50% 0;
-  animation: rope-sway 3.4s ease-in-out infinite;
+.penguin-pull {
+  animation: penguin-pull 0.32s ease-in-out 2;
 }
 
-@keyframes rope-sway {
+@keyframes penguin-pull {
   0%,
   100% {
-    transform: rotate(-5deg);
+    transform: translateY(0) rotate(0deg);
   }
 
   50% {
-    transform: rotate(5deg);
+    transform: translateY(-12%) rotate(-4deg);
+  }
+}
+
+.rope-shake {
+  animation: rope-shake 0.32s ease-in-out 2;
+}
+
+@keyframes rope-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(3px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rope-sway {
+  .penguin-pull,
+  .rope-shake {
     animation: none;
   }
 }

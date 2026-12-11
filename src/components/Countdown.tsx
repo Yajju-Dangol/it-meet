@@ -16,7 +16,11 @@ function diff(target: Date): Part[] {
   ]
 }
 
-function Countdown() {
+type CountdownProps = {
+  label?: string
+}
+
+function Countdown({ label = 'Countdown to 21 January 2027' }: CountdownProps) {
   const [parts, setParts] = useState(() => diff(eventStart))
 
   useEffect(() => {
@@ -27,7 +31,7 @@ function Countdown() {
   return (
     <div className="mt-8 sm:mt-10">
       <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-        Countdown to 21 January 2027
+        {label}
       </p>
       <div
         className="mt-3 grid max-w-md grid-cols-4 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10"
