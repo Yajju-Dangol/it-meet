@@ -1,8 +1,7 @@
-import Countdown from '../components/Countdown'
 import HoloMosaic from '../components/HoloMosaic'
 
 const facts = [
-  { label: 'Date', value: '18–23 December 2026' },
+  { label: 'Date', value: '21 January 2027' },
   { label: 'Venue', value: 'Kathmandu University, Dhulikhel' },
   { label: 'Prize Pool', value: 'Rs. 500K+' },
 ] as const
@@ -96,8 +95,6 @@ function Hero() {
             </div>
           ))}
         </dl>
-
-        <Countdown />
 
         <p className="mt-6 hidden font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase sm:block">
           Move your cursor over the tiles · click to send a wave

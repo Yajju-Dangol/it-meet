@@ -11,6 +11,7 @@ import Hero from './sections/Hero'
 import Legacy from './sections/Legacy'
 import Location from './sections/Location'
 import Register from './sections/Register'
+import RopeCountdown from './sections/RopeCountdown'
 import Sponsors from './sections/Sponsors'
 import Timeline from './sections/Timeline'
 
@@ -57,6 +58,7 @@ function App() {
         ) : (
           <>
             <Hero />
+            <RopeCountdown />
             <About />
             <Legacy />
             <Timeline />

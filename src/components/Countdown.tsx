@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-const eventStart = new Date('2026-12-18T09:00:00+05:45')
+const eventStart = new Date('2027-01-21T09:00:00+05:45')
 
 type Part = { label: string; value: number }
 
@@ -27,7 +27,7 @@ function Countdown() {
   return (
     <div className="mt-8 sm:mt-10">
       <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-        Countdown to day one
+        Countdown to 21 January 2027
       </p>
       <div
         className="mt-3 grid max-w-md grid-cols-4 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10"

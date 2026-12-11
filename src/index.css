@@ -30,3 +30,25 @@ section {
 body {
   @apply bg-ink font-sans text-white antialiased;
 }
+
+.rope-sway {
+  transform-origin: 50% 0;
+  animation: rope-sway 3.4s ease-in-out infinite;
+}
+
+@keyframes rope-sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rope-sway {
+    animation: none;
+  }
+}
