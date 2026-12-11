@@ -1,14 +1,14 @@
 function Register() {
   return (
-    <section id="register" className="relative overflow-hidden border-b border-white/10 py-24">
+    <section id="register" className="relative overflow-hidden border-b border-white/10 py-16 sm:py-24">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
       <div className="pointer-events-none absolute top-1/2 left-1/2 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-brand/25 blur-[130px]" />
 
-      <div className="relative mx-auto max-w-3xl px-6 text-center">
+      <div className="relative mx-auto max-w-3xl px-5 text-center sm:px-6">
         <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">
           Registrations open soon
         </p>
-        <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-6xl">
+        <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-6xl">
           Join IT Meet.<br />
           <span className="text-white/45">Six days. One campus.</span>
         </h2>

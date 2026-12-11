@@ -1,7 +1,8 @@
+import Countdown from '../components/Countdown'
 import HoloMosaic from '../components/HoloMosaic'
 
 const facts = [
-  { label: 'Date', value: 'December 2026' },
+  { label: 'Date', value: '18–23 December 2026' },
   { label: 'Venue', value: 'Kathmandu University, Dhulikhel' },
   { label: 'Prize Pool', value: 'Rs. 500K+' },
 ] as const
@@ -50,12 +51,12 @@ function Hero() {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-ink to-transparent" />
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
 
-      <div className="relative mx-auto max-w-6xl px-6 pt-32 pb-16 sm:pt-40">
+      <div className="relative mx-auto max-w-6xl px-5 pt-28 pb-12 sm:px-6 sm:pt-40 sm:pb-16">
         <p className="font-mono text-[11px] tracking-[0.22em] text-white/55 uppercase">
           Kathmandu University Computer Club presents
         </p>
 
-        <h1 className="mt-6 text-[clamp(3.4rem,13vw,9.5rem)] leading-[0.82] font-black tracking-[-0.045em]">
+        <h1 className="mt-5 text-[clamp(2.9rem,13vw,9.5rem)] leading-[0.82] font-black tracking-[-0.045em] sm:mt-6">
           <span className="block bg-gradient-to-br from-white via-sky-100 to-mint bg-clip-text text-transparent">
             IT MEET
           </span>
@@ -65,12 +66,12 @@ function Hero() {
           </span>
         </h1>
 
-        <p className="mt-8 max-w-xl text-lg text-white/70">
+        <p className="mt-6 max-w-xl text-base text-white/70 sm:mt-8 sm:text-lg">
           Connect. Compute. Create. Nepal&apos;s national-level IT festival brings students,
           developers and makers together for a week of competitions, workshops and ideas.
         </p>
 
-        <div className="mt-10 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap gap-3 sm:mt-10">
           <a
             href="#register"
             className="rounded-full bg-mint px-7 py-3 text-sm font-semibold text-ink transition hover:bg-white"
@@ -85,9 +86,9 @@ function Hero() {
           </a>
         </div>
 
-        <dl className="mt-16 grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-3">
+        <dl className="mt-10 grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:mt-16 sm:grid-cols-3">
           {facts.map((fact) => (
-            <div key={fact.label} className="bg-ink/85 px-6 py-5 backdrop-blur-sm">
+            <div key={fact.label} className="bg-ink/85 px-5 py-4 backdrop-blur-sm sm:px-6 sm:py-5">
               <dt className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
                 {fact.label}
               </dt>
@@ -96,15 +97,20 @@ function Hero() {
           ))}
         </dl>
 
-        <p className="mt-6 font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase">
+        <Countdown />
+
+        <p className="mt-6 hidden font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase sm:block">
           Move your cursor over the tiles · click to send a wave
+        </p>
+        <p className="mt-6 font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase sm:hidden">
+          Tap the tiles to send a wave
         </p>
       </div>
 
-      <div className="relative overflow-hidden border-y border-white/10 bg-ink/70 py-4 backdrop-blur-sm">
-        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 font-mono text-[11px] tracking-[0.2em] text-white/45 uppercase">
+      <div className="relative overflow-hidden border-y border-white/10 bg-ink/70 px-4 py-4 backdrop-blur-sm">
+        <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center font-mono text-[10px] tracking-[0.18em] text-white/45 uppercase sm:gap-x-8 sm:text-[11px] sm:tracking-[0.2em]">
           {ticker.map((item) => (
-            <li key={item} className="flex items-center gap-8">
+            <li key={item} className="flex items-center gap-4 sm:gap-8">
               <span>{item}</span>
               <span className="text-mint/60">/</span>
             </li>

@@ -19,11 +19,11 @@ const faqs = [
 
 function Faq() {
   return (
-    <section id="faq" className="border-b border-white/10 py-24">
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[0.8fr_1.2fr]">
+    <section id="faq" className="border-b border-white/10 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl gap-8 px-5 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
         <div>
-          <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">05 — FAQ</p>
-          <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+          <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">07 — FAQ</p>
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-5xl">
             Good to know.
           </h2>
           <p className="mt-4 text-sm text-white/50">

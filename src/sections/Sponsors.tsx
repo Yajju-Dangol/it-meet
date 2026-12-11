@@ -11,14 +11,14 @@ const tiers = [
 
 function Sponsors() {
   return (
-    <section id="sponsors" className="border-b border-white/10 bg-navy/40 py-24">
-      <div className="mx-auto max-w-6xl px-6">
+    <section id="sponsors" className="border-b border-white/10 bg-navy/40 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">
-              04 — Sponsors
+              06 — Sponsors
             </p>
-            <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-5xl">
               Back the next wave of builders.
             </h2>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-white/55">
