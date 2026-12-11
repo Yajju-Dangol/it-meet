@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Intro from './components/Intro'
 import Nav from './components/Nav'
 import { findEvent } from './data/events'
 import EventPage from './pages/EventPage'
@@ -11,7 +12,6 @@ import Hero from './sections/Hero'
 import Legacy from './sections/Legacy'
 import Location from './sections/Location'
 import Register from './sections/Register'
-import RopeCountdown from './sections/RopeCountdown'
 import Sponsors from './sections/Sponsors'
 import Timeline from './sections/Timeline'
 
@@ -32,6 +32,22 @@ function App() {
   const slug = hash.match(/^#\/events\/([\w-]+)/)?.[1]
   const currentEvent = slug ? findEvent(slug) : undefined
   const previousHash = useRef(hash)
+  const [introOpen, setIntroOpen] = useState(true)
+
+  useEffect(() => {
+    if (!introOpen) return
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = ''
+      document.body.style.overflow = ''
+    }
+  }, [introOpen])
+
+  const enterSite = () => {
+    setIntroOpen(false)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
 
   // Every event has its own page, so a route change has no anchor to scroll to.
   // Move the view by hand, but let normal in-page links keep their smooth scroll.
@@ -51,6 +67,7 @@ function App() {
 
   return (
     <div className="min-h-svh bg-ink">
+      {introOpen && <Intro onEnter={enterSite} />}
       <Nav />
       <main>
         {currentEvent ? (
@@ -58,7 +75,6 @@ function App() {
         ) : (
           <>
             <Hero />
-            <RopeCountdown />
             <About />
             <Legacy />
             <Timeline />
