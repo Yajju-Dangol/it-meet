@@ -6,13 +6,13 @@ type IntroProps = {
   onEnter: () => void
 }
 
-type Stage = 'idle' | 'pull' | 'drop' | 'ready' | 'leaving'
+type Stage = 'drop' | 'hi' | 'countdown' | 'ready' | 'leaving'
 
 const LEAVE_MS = 600
 
 function Intro({ onEnter }: IntroProps) {
   const [stage, setStage] = useState<Stage>(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'ready' : 'idle',
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'ready' : 'drop',
   )
   const buttonRef = useRef<HTMLButtonElement>(null)
   const onEnterRef = useRef(onEnter)
@@ -21,18 +21,18 @@ function Intro({ onEnter }: IntroProps) {
     onEnterRef.current = onEnter
   }, [onEnter])
 
-  // The penguin tugs the rope, the rope lengthens, and the countdown sign drops into view.
+  // The penguin drops in, says hi, then the countdown pops up.
   useEffect(() => {
-    if (stage === 'idle') {
-      const pull = window.setTimeout(() => setStage('pull'), 700)
-      return () => window.clearTimeout(pull)
-    }
-    if (stage === 'pull') {
-      const drop = window.setTimeout(() => setStage('drop'), 650)
-      return () => window.clearTimeout(drop)
-    }
     if (stage === 'drop') {
-      const ready = window.setTimeout(() => setStage('ready'), 1100)
+      const hi = window.setTimeout(() => setStage('hi'), 900)
+      return () => window.clearTimeout(hi)
+    }
+    if (stage === 'hi') {
+      const countdown = window.setTimeout(() => setStage('countdown'), 1100)
+      return () => window.clearTimeout(countdown)
+    }
+    if (stage === 'countdown') {
+      const ready = window.setTimeout(() => setStage('ready'), 950)
       return () => window.clearTimeout(ready)
     }
   }, [stage])
@@ -46,15 +46,17 @@ function Intro({ onEnter }: IntroProps) {
     window.setTimeout(() => onEnterRef.current(), LEAVE_MS)
   }
 
-  const pulling = stage === 'pull'
-  const dropped = stage === 'drop' || stage === 'ready' || stage === 'leaving'
+  const greeted = stage === 'hi' || stage === 'countdown' || stage === 'ready' || stage === 'leaving'
+  const shown = stage === 'countdown' || stage === 'ready' || stage === 'leaving'
 
   const status =
-    stage === 'ready' || stage === 'leaving'
-      ? 'The countdown is down. Cross it to enter.'
-      : stage === 'drop'
-        ? 'The rope is lowering the countdown.'
-        : 'The penguin is pulling the rope.'
+    stage === 'drop'
+      ? 'The penguin drops in.'
+      : stage === 'hi'
+        ? 'The penguin says hi.'
+        : stage === 'countdown'
+          ? 'The countdown pops up.'
+          : 'Cross the countdown to enter.'
 
   return (
     <div
@@ -79,31 +81,28 @@ function Intro({ onEnter }: IntroProps) {
         </div>
 
         <div className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-8 py-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
-          <div className="relative mx-auto h-[330px] w-full max-w-md overflow-hidden sm:h-[400px]">
-            {/* the rope: its length grows as the penguin pulls it through its hands */}
-            <div
-              className={`absolute top-0 left-1/2 w-[3px] -translate-x-1/2 rounded-full bg-[repeating-linear-gradient(45deg,#c8dde9_0_3px,#6d8fa3_3px_6px)] transition-[height] duration-1000 ease-out ${
-                pulling ? 'rope-shake' : ''
-              }`}
-              style={{ height: dropped ? '46%' : '31%' }}
-            />
+          <div className="flex w-full max-w-md flex-col items-center justify-center">
+            <div className="flex h-14 items-end justify-center">
+              <div
+                className={`relative rounded-2xl bg-white px-4 py-2 text-lg font-bold text-ink transition-all duration-300 ${
+                  greeted ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
+                }`}
+                style={{ transformOrigin: '50% 100%' }}
+              >
+                Hi!
+                <span className="absolute -bottom-1 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 rounded-sm bg-white" />
+              </div>
+            </div>
 
-            <div
-              className={`absolute top-[31%] left-1/2 z-10 h-24 w-24 -translate-x-1/2 -translate-y-1/2 ${
-                pulling ? 'penguin-pull' : ''
-              }`}
-            >
+            <div className="penguin-drop mt-1 h-24 w-24 sm:h-28 sm:w-28">
               <Mascot className="h-full w-full" />
             </div>
 
             <div
-              className="absolute top-[46%] left-1/2 w-full max-w-[300px] -translate-x-1/2 transition-all duration-1000 ease-out"
-              style={{
-                transform: dropped ? 'translateY(0)' : 'translateY(-130%)',
-                opacity: dropped ? 1 : 0,
-              }}
+              className={`mt-4 w-full max-w-[300px] transition-all duration-500 ease-out ${
+                shown ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-3 scale-90 opacity-0'
+              }`}
             >
-              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border border-mint/60 bg-ink" />
               <div className="rounded-xl border border-mint/30 bg-ink/95 p-4 backdrop-blur-sm">
                 <Countdown label="Countdown until ITmeet 2026" />
               </div>
