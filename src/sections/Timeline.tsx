@@ -1,45 +1,45 @@
 const days = [
   {
     day: 'Day 01',
-    date: '21 Jan',
-    title: 'Opening & Hackathon launch',
-    text: 'Registration desk opens at 8 AM. The opening ceremony, theme reveal and the first sprint of the hackathon follow.',
-    items: ['Opening ceremony', 'Hackathon theme reveal', 'Campus tour'],
+    date: '20 Jan',
+    title: 'Empower Her opens',
+    text: 'The week starts with Empower Her. Talks, a panel and a hands-on session for women in tech.',
+    items: ['Opening session', 'Panel talk', 'Workshop'],
   },
   {
     day: 'Day 02',
-    date: '22 Jan',
-    title: 'Workshops & Code Sprint',
-    text: 'Hands-on workshops run through the morning. The individual Code Sprint starts after lunch.',
-    items: ['Workshops', 'Code Sprint', 'Hackathon night shift'],
+    date: '21 Jan',
+    title: 'Idea Pitching & Empower Her',
+    text: 'Teams pitch early ideas to a panel. Empower Her close with a showcase and a meet-up.',
+    items: ['Idea Pitching', 'Empower Her showcase', 'Meet-up'],
   },
   {
     day: 'Day 03',
-    date: '23 Jan',
-    title: 'CTF & Tech Talks',
-    text: 'The security qualifier goes live and the main hall hosts the first set of talks.',
-    items: ['CTF qualifier', 'Tech Talks — morning track', 'Mentor hours'],
+    date: '22 Jan',
+    title: 'Gaming Event',
+    text: 'A full day of console and PC matches, with a knockout bracket on the main stage.',
+    items: ['Gaming qualifiers', 'Knockout bracket', 'Final'],
   },
   {
     day: 'Day 04',
-    date: '24 Jan',
-    title: 'Career Fair & UI/UX',
-    text: 'Companies meet students at the career fair while design teams work through the brief.',
-    items: ['Career fair', 'UI/UX Challenge', 'Tech Talks — afternoon track'],
+    date: '23 Jan',
+    title: 'HackFest begins',
+    text: 'Teams check in, get the theme and start building. Mentors walk the floor through the night.',
+    items: ['Check-in', 'Theme reveal', 'Build sprint'],
   },
   {
     day: 'Day 05',
-    date: '25 Jan',
-    title: 'Robotics & Hackathon demos',
-    text: 'The arena course opens for time trials and hackathon teams present their builds.',
-    items: ['Robotics time trials', 'Hackathon demo day', 'Networking evening'],
+    date: '24 Jan',
+    title: 'HackFest build day',
+    text: 'Building continues with mentor check-ins. The last commit is at midnight.',
+    items: ['Build sprint', 'Mentor check-ins', 'Submission'],
   },
   {
     day: 'Day 06',
-    date: '26 Jan',
-    title: 'Finals & closing',
-    text: 'Knockout finals, the prize ceremony and the closing session with the KUCC team.',
-    items: ['Robotics final', 'Prize ceremony', 'Closing session'],
+    date: '25 Jan',
+    title: 'Main Day & HackFest demos',
+    text: 'The main day brings the demos, the stage programme and the prize ceremony.',
+    items: ['HackFest demos', 'Main stage', 'Prize ceremony'],
   },
 ] as const
 
@@ -61,7 +61,7 @@ function Timeline() {
           </p>
         </div>
 
-        <ol className="mt-10 border-l border-white/10 sm:mt-14">
+        <ol className="mt-10 border-l border-white/15 sm:mt-14">
           {days.map((item) => (
             <li key={item.day} className="relative pb-8 pl-6 last:pb-0 sm:pl-10">
               <span
@@ -72,7 +72,7 @@ function Timeline() {
                 <span className="font-mono text-[10px] tracking-[0.18em] text-mint uppercase">
                   {item.day}
                 </span>
-                <span className="font-mono text-[10px] tracking-[0.14em] text-white/35 uppercase">
+                <span className="font-mono text-[10px] tracking-[0.14em] text-white/40 uppercase">
                   {item.date}
                 </span>
               </div>
@@ -84,7 +84,7 @@ function Timeline() {
                 {item.items.map((tag) => (
                   <li
                     key={tag}
-                    className="rounded-full border border-white/12 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-white/50 uppercase"
+                    className="rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-white/55 uppercase"
                   >
                     {tag}
                   </li>

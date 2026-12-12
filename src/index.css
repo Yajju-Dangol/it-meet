@@ -27,36 +27,115 @@ section {
   scroll-margin-top: 4.5rem;
 }
 
-body {
-  @apply bg-ink font-sans text-white antialiased;
+/* The event popup grows out of the card that opened it. */
+@keyframes event-panel-open {
+  from {
+    top: var(--from-top);
+    left: var(--from-left);
+    width: var(--from-width);
+    height: var(--from-height);
+    border-radius: 12px;
+  }
+
+  to {
+    top: var(--to-top);
+    left: var(--to-left);
+    width: var(--to-width);
+    height: var(--to-height);
+    border-radius: 24px;
+  }
 }
 
-.penguin-drop {
-  animation: penguin-drop 900ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+@keyframes event-panel-close {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
 }
 
-@keyframes penguin-drop {
-  0% {
-    transform: translateY(-240%);
+@keyframes event-cover-open {
+  from {
+    height: var(--from-height);
+    padding: 0;
+  }
+
+  to {
+    height: 208px;
+    padding: 14px;
+  }
+}
+
+@keyframes event-cover-radius {
+  from {
+    border-radius: 12px;
+  }
+
+  to {
+    border-radius: 16px;
+  }
+}
+
+@keyframes event-title-open {
+  from {
+    font-size: 22px;
+  }
+
+  to {
+    font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+  }
+}
+
+@keyframes event-body-open {
+  from {
+    top: var(--from-height);
     opacity: 0;
   }
 
-  60% {
-    transform: translateY(5%);
+  to {
+    top: 208px;
     opacity: 1;
   }
+}
 
-  80% {
-    transform: translateY(-3%);
+@keyframes event-backdrop-in {
+  from {
+    opacity: 0;
   }
 
-  100% {
-    transform: translateY(0);
+  to {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .penguin-drop {
-    animation: none;
+  .event-panel,
+  .event-cover,
+  .event-cover-inner,
+  .event-title,
+  .event-body,
+  .event-backdrop {
+    animation: none !important;
   }
 }
+
+/* One background for the whole page: dark navy, teal, mint and blue. */
+body {
+  @apply font-sans text-white antialiased;
+  background-color: #060f16;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    radial-gradient(90% 70% at 100% 0%, rgb(62 213 152 / 0.55) 0%, rgb(62 213 152 / 0) 55%),
+    radial-gradient(80% 60% at 78% 26%, rgb(22 160 130 / 0.3) 0%, rgb(6 15 22 / 0) 65%),
+    radial-gradient(100% 80% at 0% 100%, rgb(47 139 240 / 0.55) 0%, rgb(47 139 240 / 0) 60%),
+    linear-gradient(165deg, #060f16 0%, #0a2733 42%, #0c3a3a 100%);
+  background-size:
+    56px 56px,
+    56px 56px,
+    cover,
+    cover,
+    cover,
+    cover;
+  background-attachment: fixed;
+}
+

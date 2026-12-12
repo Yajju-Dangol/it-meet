@@ -6,6 +6,7 @@ const links = [
   { label: 'Legacy', href: '#legacy' },
   { label: 'Timeline', href: '#timeline' },
   { label: 'Events', href: '#events' },
+  { label: 'Merch', href: '#merch' },
   { label: 'Location', href: '#location' },
   { label: 'Sponsors', href: '#sponsors' },
   { label: 'FAQ', href: '#faq' },
