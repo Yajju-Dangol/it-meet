@@ -1,3 +1,5 @@
+import { Button, Glass } from 'glisse'
+
 const tiers = [
   'Diamond',
   'Gold',
@@ -11,7 +13,7 @@ const tiers = [
 
 function Sponsors() {
   return (
-    <section id="sponsors" className="border-b border-white/10 bg-navy/40 py-24">
+    <section id="sponsors" className="border-b border-white/10 py-24">
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
@@ -25,24 +27,31 @@ function Sponsors() {
               Partner with IT Meet to meet students who are ready to work, and to put your brand in
               front of thousands of people from Nepal&apos;s tech community.
             </p>
-            <a
-              href="mailto:itmeet@ku.edu.np"
-              className="mt-7 inline-block rounded-full border border-mint/50 px-6 py-2.5 text-sm font-semibold text-mint transition hover:bg-mint hover:text-ink"
+            <Button
+              variant="glass"
+              tint="#24e077"
+              size="lg"
+              className="mt-7"
+              onClick={() => {
+                window.location.href = 'mailto:itmeet@ku.edu.np'
+              }}
             >
               Become a sponsor
-            </a>
+            </Button>
           </div>
 
-          <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-4">
-            {tiers.map((tier) => (
-              <li
-                key={tier}
-                className="flex min-h-24 items-end bg-ink p-4 font-mono text-[10px] tracking-[0.14em] text-white/45 uppercase"
-              >
-                {tier}
-              </li>
-            ))}
-          </ul>
+          <Glass style={{ borderRadius: 16 }} className="overflow-hidden">
+            <ul className="grid grid-cols-2 sm:grid-cols-4">
+              {tiers.map((tier, index) => (
+                <li
+                  key={tier}
+                  className={`flex min-h-24 items-end p-4 font-mono text-[10px] tracking-[0.14em] text-white/50 uppercase ${index % 4 !== 0 ? 'border-l border-white/10' : ''} ${index >= 4 ? 'border-t border-white/10' : ''} ${index % 2 === 1 ? 'max-sm:border-l' : ''}`}
+                >
+                  {tier}
+                </li>
+              ))}
+            </ul>
+          </Glass>
         </div>
       </div>
     </section>

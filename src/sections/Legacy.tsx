@@ -1,3 +1,5 @@
+import { Glass } from 'glisse'
+
 const stats = [
   { value: 'Rs. 500K+', label: 'Prize pool' },
   { value: '25+', label: 'Events' },
@@ -7,7 +9,7 @@ const stats = [
 
 function Legacy() {
   return (
-    <section id="legacy" className="border-b border-white/10 bg-navy/40 py-24">
+    <section id="legacy" className="border-b border-white/10 py-24">
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -21,18 +23,23 @@ function Legacy() {
           </p>
         </div>
 
-        <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="bg-ink p-8">
-              <dd className="text-4xl font-black tracking-tight text-white sm:text-5xl">
-                {stat.value}
-              </dd>
-              <dt className="mt-2 font-mono text-[10px] tracking-[0.18em] text-white/45 uppercase">
-                {stat.label}
-              </dt>
-            </div>
-          ))}
-        </dl>
+        <Glass style={{ borderRadius: 20 }} className="mt-14 overflow-hidden">
+          <dl className="grid grid-cols-2 lg:grid-cols-4">
+            {stats.map((stat, index) => (
+              <div
+                key={stat.label}
+                className={`p-8 ${index > 0 ? 'border-white/10 max-lg:odd:border-l lg:border-l' : ''} ${index > 1 ? 'border-t lg:border-t-0' : ''} ${index === 2 ? 'border-white/10 max-lg:border-l-0' : ''}`}
+              >
+                <dd className="text-4xl font-black tracking-tight text-white sm:text-5xl">
+                  {stat.value}
+                </dd>
+                <dt className="mt-2 font-mono text-[10px] tracking-[0.18em] text-white/50 uppercase">
+                  {stat.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        </Glass>
       </div>
     </section>
   )

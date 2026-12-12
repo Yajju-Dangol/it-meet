@@ -1,14 +1,21 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* Archivo Black everywhere: single weight 400; browser-synthesised bold
+     is avoided by keeping font-family only -- weights render the same face. */
+  --font-sans: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-mono: 'Archivo Black', 'Arial Black', sans-serif;
 
-  --color-ink: #060f16;
-  --color-navy: #0a1a24;
-  --color-slate-deep: #102733;
-  --color-blue-brand: #2f8bf0;
-  --color-mint: #3ed598;
+  /*
+    Palette: #192e3a navy, #ffffff, #24e077 mint, #459ad5 sky.
+    Ink/navy/slate-deep lifted a little so cards sit brighter on the lighter tiles;
+    mint brightened toward #24e077.
+  */
+  --color-ink: #080a0c;
+  --color-navy: #142633;
+  --color-slate-deep: #192e3a;
+  --color-blue-brand: #2196f3;
+  --color-mint: #24e077;
 }
 
 @utility bg-grid {
@@ -20,8 +27,26 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: #080a0c;
 }
 
 body {
   @apply bg-ink font-sans text-white antialiased;
+}
+
+/* Glisse theming: mint accent for filled buttons / switches (dark glass comes
+   from data-theme="dark" on <html> in index.html). */
+:root {
+  --lg-fill: #24e077;
+  --lg-on: #24e077;
+}
+
+/* React Bits GlassSurface navbar bubbles: content fills the pill (no default
+   0.5rem inset), with a dark tint so white text stays readable over the tiles. */
+.nav-glass .glass-surface__content {
+  padding: 0;
+}
+
+.glass-surface.nav-glass {
+  background-color: rgb(13 26 36 / 0.45);
 }

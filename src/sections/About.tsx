@@ -1,24 +1,25 @@
+import { Glass } from 'glisse'
+
 const highlights = ['Workshops', 'Competitions', 'Networking', 'Career Fair'] as const
 
 function About() {
   return (
     <section id="about" className="border-b border-white/10 py-24">
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1fr_1fr] items-start">
         <div>
           <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">01 — About</p>
           <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
             A festival built for people who make things.
           </h2>
-          <ul className="mt-10 flex flex-wrap gap-2">
+          <div className="mt-10 flex flex-wrap gap-2">
             {highlights.map((item) => (
-              <li
-                key={item}
-                className="rounded-full border border-white/12 px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase"
-              >
-                {item}
-              </li>
+              <Glass key={item} style={{ borderRadius: 999 }} className="px-4 py-1.5">
+                <span className="font-mono text-[10px] tracking-[0.16em] text-white/65 uppercase">
+                  {item}
+                </span>
+              </Glass>
             ))}
-          </ul>
+          </div>
         </div>
 
         <div className="lg:pt-9">

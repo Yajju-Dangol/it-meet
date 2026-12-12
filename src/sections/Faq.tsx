@@ -1,3 +1,5 @@
+import { Glass } from 'glisse'
+
 const faqs = [
   {
     q: 'Who can join IT Meet?',
@@ -35,8 +37,9 @@ function Faq() {
           </p>
         </div>
 
-        <div className="divide-y divide-white/10 border-y border-white/10">
-          {faqs.map((item) => (
+        <Glass style={{ borderRadius: 18 }} className="px-6 sm:px-7">
+          <div className="divide-y divide-white/10">
+            {faqs.map((item) => (
             <details key={item.q} className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-base font-medium text-white">
                 {item.q}
@@ -46,8 +49,9 @@ function Faq() {
               </summary>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/55">{item.a}</p>
             </details>
-          ))}
-        </div>
+            ))}
+          </div>
+        </Glass>
       </div>
     </section>
   )

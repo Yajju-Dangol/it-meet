@@ -1,3 +1,4 @@
+import GlassSurface from './GlassSurface'
 import Logo from './Logo'
 
 const links = [
@@ -8,28 +9,63 @@ const links = [
   { label: 'FAQ', href: '#faq' },
 ] as const
 
+/** Shared glass settings for the floating navbar bubbles. */
+const bubble = {
+  height: 52,
+  borderRadius: 999,
+  backgroundOpacity: 0.08,
+  saturation: 1.4,
+  distortionScale: -140,
+} as const
+
 function Nav() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <a href="#top" className="flex items-center gap-2">
-          <Logo />
-        </a>
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-50 sm:top-5">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+        {/* Bubble 1: logo */}
+        <GlassSurface width="auto" {...bubble} className="nav-glass pointer-events-auto shrink-0">
+          <a
+            href="#top"
+            aria-label="IT Meet 2026 home"
+            className="flex h-full items-center justify-center px-4 sm:px-6"
+          >
+            <Logo className="text-[22px]" />
+          </a>
+        </GlassSurface>
 
-        <nav className="hidden items-center gap-7 font-mono text-[11px] tracking-[0.16em] text-white/55 uppercase md:flex">
-          {links.map((link) => (
-            <a key={link.href} href={link.href} className="transition hover:text-white">
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        {/* Wrapper carries the responsive hide: GlassSurface's own CSS sets
+            display on its root, which overrides Tailwind's `hidden`. */}
+        <div className="hidden shrink-0 lg:block">
+        <GlassSurface width={432} {...bubble} className="nav-glass pointer-events-auto">
+          <nav
+            aria-label="Sections"
+            className="flex h-full items-center justify-center gap-7 px-7 font-mono text-[11px] tracking-[0.2em] text-white uppercase"
+          >
+            {links.map((link) => (
+              <a key={link.href} href={link.href} className="transition hover:text-white">
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </GlassSurface>
+        </div>
 
-        <a
-          href="#register"
-          className="rounded-full bg-mint px-5 py-2 text-sm font-semibold text-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+        {/* Bubble 3: Register, as its own glass bubble + button */}        <GlassSurface
+          width="auto"
+          height={52}
+          borderRadius={999}
+          backgroundOpacity={0.18}
+          saturation={1.6}
+          distortionScale={-120}
+          className="nav-glass nav-glass-register pointer-events-auto shrink-0"
         >
-          Register
-        </a>
+          <a
+            href="#register"
+            className="flex h-full items-center justify-center px-4 text-sm font-semibold whitespace-nowrap text-white transition hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:px-6"
+          >
+            Register
+          </a>
+        </GlassSurface>
       </div>
     </header>
   )

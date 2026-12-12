@@ -1,3 +1,4 @@
+import { Glass } from 'glisse'
 import Logo from '../components/Logo'
 
 const socials = [
@@ -17,11 +18,14 @@ const links = [
 
 function Footer() {
   return (
-    <footer className="bg-navy/60 py-16">
+    <footer className="py-16">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="grid gap-12 md:grid-cols-[1.2fr_1fr_1fr]">
+        <Glass
+          style={{ borderRadius: 20 }}
+          className="grid gap-12 p-8 sm:p-10 md:grid-cols-[1.2fr_1fr_1fr]"
+        >
           <div>
-            <Logo />
+            <Logo className="text-5xl" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/50">
               An annual, national-level IT event by Kathmandu University Computer Club.
             </p>
@@ -80,12 +84,11 @@ function Footer() {
               ))}
             </ul>
           </div>
-        </div>
-
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono text-[10px] tracking-[0.16em] text-white/35 uppercase">
-          <p>© 2026 IT Meet · KUCC</p>
-          <p>Made in Dhulikhel</p>
-        </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase md:col-span-3">
+            <p>© 2026 IT Meet · KUCC</p>
+            <p>Made in Dhulikhel</p>
+          </div>
+        </Glass>
       </div>
     </footer>
   )

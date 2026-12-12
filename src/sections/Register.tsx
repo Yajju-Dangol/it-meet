@@ -1,4 +1,8 @@
+import { useState } from 'react'
+import { Button, Input } from 'glisse'
+
 function Register() {
+  const [email, setEmail] = useState('')
   return (
     <section id="register" className="relative overflow-hidden border-b border-white/10 py-24">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
@@ -23,19 +27,27 @@ function Register() {
           <label htmlFor="email" className="sr-only">
             Email address
           </label>
-          <input
+          <Input
             id="email"
             type="email"
             required
             placeholder="you@example.com"
-            className="w-full rounded-full border border-white/15 bg-ink/80 px-5 py-3 text-sm text-white placeholder:text-white/30 focus:border-mint focus:outline-none"
+            aria-label="Email address"
+            value={email}
+            onValueChange={setEmail}
+            size="lg"
+            clearable={false}
+            className="w-full flex-1"
           />
-          <button
+          <Button
             type="submit"
-            className="rounded-full bg-mint px-6 py-3 text-sm font-semibold text-ink transition hover:bg-white"
+            variant="filled"
+            tint="#24e077"
+            size="lg"
+            style={{ color: '#0d1a24', fontWeight: 600, paddingInline: 24 }}
           >
             Notify me
-          </button>
+          </Button>
         </form>
         <p className="mt-3 font-mono text-[10px] tracking-[0.14em] text-white/30 uppercase">
           The form is a placeholder. Connect it to your mailing list.
