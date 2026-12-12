@@ -1,45 +1,70 @@
-import { Glass } from 'glisse'
+import { useEffect, useState } from 'react'
+import GlassFolder, { type ArtPreset } from '../components/ui/glass-folder-cards'
 
-const events = [
-  {
-    name: 'Hackathon',
-    tag: 'Competition',
-    meta: '36 hours · Teams of 2–4',
-    text: 'Build a working product around this year’s theme and present it to the judges.',
-  },
-  {
-    name: 'Capture The Flag',
-    tag: 'Competition',
-    meta: 'Online qualifier · Teams of 2',
-    text: 'Security challenges across web, binary, crypto and forensics.',
-  },
-  {
-    name: 'Robotics Challenge',
-    tag: 'Competition',
-    meta: 'On-ground · Teams of 4',
-    text: 'Design, build and drive a robot through a timed arena course.',
-  },
-  {
-    name: 'Code Sprint',
-    tag: 'Competition',
-    meta: '3 hours · Individual',
-    text: 'Solve algorithmic problems against the clock with live scoring.',
-  },
-  {
-    name: 'UI/UX Challenge',
-    tag: 'Competition',
-    meta: '6 hours · Teams of 2',
-    text: 'Take a real brief from concept sketches to a clickable prototype.',
-  },
-  {
-    name: 'Tech Talks',
-    tag: 'Open session',
-    meta: 'All days · Free entry',
-    text: 'Short sessions from engineers, founders and researchers in the community.',
-  },
-] as const
+type EventItem = {
+  name: string
+  category: string
+  date: string
+}
+
+const events: EventItem[] = [
+  // Pre-Events
+  { name: 'Empower Her', category: 'Pre-Event', date: '20 Jan 2027' },
+  { name: 'Idea Pitching', category: 'Pre-Event', date: '21 Jan 2027' },
+  { name: 'Gaming Events', category: 'Pre-Event', date: '21 Jan 2027' },
+  { name: 'We Shield Cyber', category: 'Pre-Event', date: '22 Jan 2027' },
+  // Main Day Events
+  { name: 'Project Exhibition', category: 'Main Day', date: '25 Jan 2027' },
+  { name: 'Panel Discussion', category: 'Main Day', date: '25 Jan 2027' },
+  { name: 'Mock Placement', category: 'Main Day', date: '25 Jan 2027' },
+  { name: 'Career Fair', category: 'Main Day', date: '25 Jan 2027' },
+  { name: 'Blood Donation', category: 'Main Day', date: '25 Jan 2027' },
+  { name: 'IT Quiz', category: 'Main Day', date: '25 Jan 2027' },
+  // Post Event
+  { name: 'Acoustic Night', category: 'Post Event', date: '25 Jan 2027' },
+]
+
+/** One shared tile recipe per theme, so every folder reads as part of the same set. */
+const FOLDER_ART: Record<'dark' | 'light', ArtPreset> = { dark: 'tile', light: 'tileLight' }
+
+/** The footer toggle owns the theme; the folders just follow the `bright` class. */
+function useBrightTheme() {
+  const [bright, setBright] = useState(() =>
+    typeof document === 'undefined' ? false : document.documentElement.classList.contains('bright'),
+  )
+  useEffect(() => {
+    const root = document.documentElement
+    const sync = () => setBright(root.classList.contains('bright'))
+    sync()
+    const observer = new MutationObserver(sync)
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+  return bright
+}
+
+/** Folder width follows the breakpoint (1 / 2 / 3 columns) so a folder never overflows its track. */
+function useFolderWidth() {
+  const compute = () => {
+    const vw = window.innerWidth
+    if (vw < 640) return Math.min(340, vw - 48)
+    if (vw < 1024) return Math.min(340, (vw - 48 - 24) / 2)
+    return 340
+  }
+  const [width, setWidth] = useState(() => (typeof window === 'undefined' ? 340 : compute()))
+  useEffect(() => {
+    const onResize = () => setWidth(compute())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return width
+}
 
 function Events() {
+  const folderWidth = useFolderWidth()
+  const bright = useBrightTheme()
+  const tone = bright ? 'light' : 'dark'
+
   return (
     <section id="events" className="border-b border-white/10 py-24">
       <div className="mx-auto max-w-6xl px-6">
@@ -55,35 +80,27 @@ function Events() {
           </a>
         </div>
 
-        <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-14 grid justify-items-center gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event, index) => (
             <li key={event.name}>
-              <Glass
-                interactive
-                style={{ borderRadius: 18 }}
-                className="group flex h-full flex-col justify-between p-6"
-              >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] tracking-[0.18em] text-white/35 uppercase">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <Glass key={event.tag} style={{ borderRadius: 999 }} className="px-2.5 py-1">
-                    <span className="font-mono text-[9px] tracking-[0.16em] text-white/60 uppercase">
-                      {event.tag}
-                    </span>
-                  </Glass>
-                </div>
-                <h3 className="mt-6 text-2xl font-bold tracking-tight text-white">{event.name}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-white/55">{event.text}</p>
-              </div>
-              <p className="mt-6 border-t border-white/10 pt-4 font-mono text-[10px] tracking-[0.14em] text-white/45 uppercase">
-                {event.meta}
-              </p>
-              </Glass>
+              <GlassFolder
+                label={event.name}
+                meta={`${event.date} · ${event.category}`}
+                tone={tone}
+                art={FOLDER_ART[tone]}
+                seed={3 + index * 7}
+                action="none"
+                width={folderWidth}
+                appearDelay={(index % 3) * 120}
+                files={[{ name: event.name, meta: event.date }]}
+              />
             </li>
           ))}
         </ul>
+
+        <p className="mt-10 text-center font-mono text-[11px] tracking-[0.18em] text-white/40 uppercase">
+          Hover to lean · Click a folder to open
+        </p>
       </div>
     </section>
   )

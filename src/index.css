@@ -16,6 +16,7 @@
   --color-slate-deep: #192e3a;
   --color-blue-brand: #2196f3;
   --color-mint: #24e077;
+  --color-ns-muted: var(--ns-muted);
 }
 
 @utility bg-grid {
@@ -30,8 +31,16 @@ html {
   background-color: #080a0c;
 }
 
+html.bright {
+  background-color: #499ad6;
+}
+
 body {
   @apply bg-ink font-sans text-white antialiased;
+}
+
+html.bright body {
+  background-color: #499ad6;
 }
 
 /* Glisse theming: mint accent for filled buttons / switches (dark glass comes
@@ -39,6 +48,12 @@ body {
 :root {
   --lg-fill: #24e077;
   --lg-on: #24e077;
+}
+
+/* VaporCountdown label color: dark surfaces here are the default theme. */
+:root,
+.dark {
+  --ns-muted: #ffffff;
 }
 
 /* React Bits GlassSurface navbar bubbles: content fills the pill (no default
@@ -49,4 +64,23 @@ body {
 
 .glass-surface.nav-glass {
   background-color: rgb(13 26 36 / 0.45);
+}
+
+html.bright .glass-surface.nav-glass {
+  background-color: rgb(73 154 214 / 0.45);
+}
+
+/* Navbar logo: dark artwork on the dark page, bright artwork once the
+   footer toggle adds .bright to <html>. */
+.nav-logo-dark {
+  display: block;
+}
+.nav-logo-bright {
+  display: none;
+}
+html.bright .nav-logo-dark {
+  display: none;
+}
+html.bright .nav-logo-bright {
+  display: block;
 }

@@ -1,5 +1,4 @@
 import GlassSurface from './GlassSurface'
-import Logo from './Logo'
 
 const links = [
   { label: 'About', href: '#about' },
@@ -29,7 +28,17 @@ function Nav() {
             aria-label="IT Meet 2026 home"
             className="flex h-full items-center justify-center px-4 sm:px-6"
           >
-            <Logo className="text-[22px]" />
+            <img
+              src="/it-meet-dark.svg"
+              alt="IT Meet ’26"
+              className="nav-logo-dark h-8 w-auto sm:h-9"
+            />
+            <img
+              src="/it-meet-bright.svg"
+              alt=""
+              aria-hidden="true"
+              className="nav-logo-bright h-8 w-auto sm:h-9"
+            />
           </a>
         </GlassSurface>
 

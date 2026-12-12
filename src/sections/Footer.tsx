@@ -1,5 +1,5 @@
-import { Glass } from 'glisse'
-import Logo from '../components/Logo'
+import { useEffect, useState } from 'react'
+import HalftoneWordmarkFooter from '../components/ui/halftone-wordmark-footer'
 
 const socials = [
   { label: 'Facebook', href: 'https://www.facebook.com/KUITMEET/' },
@@ -8,7 +8,7 @@ const socials = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/company/kuitmeet/' },
 ] as const
 
-const links = [
+const pages = [
   { label: 'About', href: '#about' },
   { label: 'Legacy', href: '#legacy' },
   { label: 'Events', href: '#events' },
@@ -17,80 +17,46 @@ const links = [
 ] as const
 
 function Footer() {
+  // Bright is the primary theme: <html class="bright"> ships in index.html, so
+  // the page paints blue before React mounts and the toggle switches to dark.
+  const [bright, setBright] = useState(true)
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('bright', bright)
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (meta) meta.content = bright ? '#499ad6' : '#080a0c'
+    return () => {
+      root.classList.remove('bright')
+    }
+  }, [bright])
+
   return (
-    <footer className="py-16">
-      <div className="mx-auto max-w-6xl px-6">
-        <Glass
-          style={{ borderRadius: 20 }}
-          className="grid gap-12 p-8 sm:p-10 md:grid-cols-[1.2fr_1fr_1fr]"
-        >
-          <div>
-            <Logo className="text-5xl" />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/50">
-              An annual, national-level IT event by Kathmandu University Computer Club.
-            </p>
-            <p className="mt-6 font-mono text-[10px] tracking-[0.18em] text-mint uppercase">
-              #Connect. Compute. Create
-            </p>
-          </div>
-
-          <div>
-            <h2 className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-              Contact
-            </h2>
-            <address className="mt-4 space-y-2 text-sm text-white/60 not-italic">
-              <p>
-                Kathmandu University
-                <br />
-                Dhulikhel, Kavre, Nepal
-              </p>
-              <p>
-                <a href="mailto:itmeet@ku.edu.np" className="transition hover:text-mint">
-                  itmeet@ku.edu.np
-                </a>
-              </p>
-            </address>
-          </div>
-
-          <div>
-            <h2 className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-              Follow us on
-            </h2>
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/60">
-              {socials.map((social) => (
-                <li key={social.label}>
-                  <a
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="transition hover:text-mint"
-                  >
-                    {social.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <h2 className="mt-8 font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-              Page
-            </h2>
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/60">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} className="transition hover:text-mint">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase md:col-span-3">
-            <p>© 2026 IT Meet · KUCC</p>
-            <p>Made in Dhulikhel</p>
-          </div>
-        </Glass>
-      </div>
-    </footer>
+    <HalftoneWordmarkFooter
+      wordmark="IT MEET"
+      label="IT Meet · KUCC"
+      meta="© 2026 · Dhulikhel, Kavre, Nepal"
+      columns={[
+        { title: 'Page', links: [...pages] },
+        { title: 'Follow', links: [...socials] },
+        {
+          title: 'Contact',
+          links: [
+            { label: 'itmeet@ku.edu.np', href: 'mailto:itmeet@ku.edu.np' },
+            { label: '#Connect. Compute. Create' },
+          ],
+        },
+      ]}
+      preset="night"
+      palette={{ background: 'transparent', ink: '#ffffff', warm: '#24e077' }}
+      fontFamily="'Archivo Black', 'Arial Black', sans-serif"
+      fontWeight={400}
+      monoFamily="'Archivo Black', 'Arial Black', sans-serif"
+      height="clamp(460px, 62vw, 640px)"
+      themeToggle
+      bright={bright}
+      onBrightChange={setBright}
+    />
   )
 }
 

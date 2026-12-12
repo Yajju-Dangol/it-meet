@@ -6,7 +6,6 @@ function Register() {
   return (
     <section id="register" className="relative overflow-hidden border-b border-white/10 py-24">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
-      <div className="pointer-events-none absolute top-1/2 left-1/2 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-brand/25 blur-[130px]" />
 
       <div className="relative mx-auto max-w-3xl px-6 text-center">
         <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">

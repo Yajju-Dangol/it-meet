@@ -1,25 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Glass } from 'glisse'
 import StickerPeel from '../components/StickerPeel'
+import { VaporCountdown } from '../components/ui/countdown-vapor-digits'
 
 const goTo = (href: string) => {
   document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
 }
 
-const facts = [
-  { label: 'Date', value: 'December 2026' },
-  { label: 'Venue', value: 'Kathmandu University, Dhulikhel' },
-  { label: 'Prize Pool', value: 'Rs. 500K+' },
-] as const
-
-const ticker = [
-  'Competitions',
-  'Workshops',
-  'Hackathon',
-  'Tech Talks',
-  'Career Fair',
-  'Networking',
-] as const
+// The component only shows HH:MM:SS (99h cap), so once we're weeks out this
+// reads as a daily clock — it counts down the final 99 hours verbatim.
+const EVENT_START = new Date('2026-12-18T10:00:00+05:45').getTime()
 
 type StickerId =
   | 'pink'
@@ -75,8 +64,8 @@ const sideAt = (width: number, size: number, y: number, dir: -1 | 1): Place => {
 const MOBILE: Layout = {
   stickers: {
     pink: { w: 86, x: -104, y: -208 },
-    clash: { w: 64, x: 112, y: -204 },
-    mascot: { w: 46, x: -112, y: -134 },
+    mascot: { w: 48, x: 112, y: -204 },
+    clash: { w: 46, x: -112, y: -134 },
     claude: { w: 64, x: 0, y: -134 },
     ku: { w: 56, x: 110, y: -130 },
     purpose: { w: 84, x: -108, y: 262 },
@@ -90,21 +79,22 @@ const MOBILE: Layout = {
 }
 
 // --- tablet (640-1023): stage 640px tall, eyebrow top 158, subline bottom 444,
-// gutters 98-289px wide. Pink/clash sit in the band above the eyebrow, the
+// gutters 98-289px wide. Pink/mascot sit in the band above the eyebrow, the
 // remaining four park in the gutters, small purpose/apple under the CTA row.
 // Placed against absolute stage rows, then converted to centre offsets.
 const tablet = (width: number): Layout => {
   const CENTRE = 320
   const pinkW = Math.round(Math.min(195, width * 0.13))
   const clashW = Math.round(Math.min(172, width * 0.115))
+  const mascotW = Math.round(clashW * 0.7)
   const sideW = (ref: number) =>
     Math.round(Math.min(ref, (width / 2 - TEXT_HALF) * 0.75, 131))
   return {
     stickers: {
       pink: { w: pinkW, x: -(pinkW / 2 + 40), y: 146 - pinkW / 2 - CENTRE },
-      clash: { w: clashW, x: clashW / 2 + 40, y: 146 - clashW / 2 - CENTRE },
+      mascot: { w: mascotW, x: mascotW / 2 + 40, y: 146 - mascotW / 2 - CENTRE },
       claude: sideAt(width, sideW(205), 221 - CENTRE, -1),
-      mascot: sideAt(width, sideW(118), 221 - CENTRE, 1),
+      clash: sideAt(width, sideW(118), 221 - CENTRE, 1),
       docker: sideAt(width, sideW(182), 387 - CENTRE, -1),
       ku: sideAt(width, sideW(138), 387 - CENTRE, 1),
       purpose: { w: 84, x: -140, y: 596 - CENTRE },
@@ -123,13 +113,14 @@ const laptop = (width: number): Layout => {
   const CENTRE = 400
   const pinkW = Math.round(Math.min(195, width * 0.13))
   const clashW = Math.round(Math.min(172, width * 0.115))
+  const mascotW = Math.round(clashW * 0.7)
   const sideW = (ref: number) => Math.round(Math.min(ref, (width / 2 - TEXT_HALF) * 0.75))
   return {
     stickers: {
       pink: { w: pinkW, x: -(pinkW / 2 + 40), y: 224 - pinkW / 2 - CENTRE },
-      clash: { w: clashW, x: clashW / 2 + 40, y: 224 - clashW / 2 - CENTRE },
+      mascot: { w: mascotW, x: mascotW / 2 + 40, y: 224 - mascotW / 2 - CENTRE },
       claude: sideAt(width, sideW(205), 300 - CENTRE, -1),
-      mascot: sideAt(width, sideW(118), 300 - CENTRE, 1),
+      clash: sideAt(width, sideW(118), 300 - CENTRE, 1),
       docker: sideAt(width, sideW(182), 500 - CENTRE, -1),
       ku: sideAt(width, sideW(138), 500 - CENTRE, 1),
       purpose: { w: 140, x: -175, y: 706 - CENTRE },
@@ -146,9 +137,9 @@ const laptop = (width: number): Layout => {
 const WIDE: Layout = {
   stickers: {
     pink: { w: 195, x: -175, y: -235 },
-    clash: { w: 172, x: 175, y: -235 },
+    mascot: { w: 120, x: 175, y: -235 },
     claude: { w: 205, x: -428, y: -90 },
-    mascot: { w: 118, x: 428, y: -90 },
+    clash: { w: 118, x: 428, y: -90 },
     docker: { w: 182, x: -428, y: 90 },
     ku: { w: 138, x: 428, y: 90 },
     purpose: { w: 212, x: -175, y: 235 },
@@ -246,37 +237,15 @@ function Hero() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-6xl px-6">
-        <Glass style={{ borderRadius: 16 }} className="mt-16 overflow-hidden">
-          <dl className="grid sm:grid-cols-3">
-            {facts.map((fact, index) => (
-              <div
-                key={fact.label}
-                className={`px-6 py-5 ${index > 0 ? 'border-t border-white/10 sm:border-t-0 sm:border-l' : ''}`}
-              >
-                <dt className="font-mono text-[10px] tracking-[0.18em] text-white/45 uppercase">
-                  {fact.label}
-                </dt>
-                <dd className="mt-1.5 text-sm font-medium text-white">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Glass>
-
-        <p className="mt-6 pb-16 text-center font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase">
-          Move your cursor over the field · Peel the stickers
-        </p>
+        <div className="mt-16 flex flex-col items-center pb-16 text-center">
+          <p className="font-mono text-lg tracking-[0.18em] text-white uppercase sm:text-2xl lg:text-3xl">
+            Countdown to IT Meet &rsquo;26
+          </p>
+          <div className="mt-3">
+            <VaporCountdown targetDate={EVENT_START} className="text-white" />
+          </div>
+        </div>
       </div>
-
-      <Glass style={{ borderRadius: 0 }} className="relative overflow-hidden py-4">
-        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 font-mono text-[11px] tracking-[0.2em] text-white/50 uppercase">
-          {ticker.map((item) => (
-            <li key={item} className="flex items-center gap-8">
-              <span>{item}</span>
-              <span className="text-mint/70">/</span>
-            </li>
-          ))}
-        </ul>
-      </Glass>
     </section>
   )
 }
