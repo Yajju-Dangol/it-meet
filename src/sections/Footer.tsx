@@ -24,31 +24,27 @@ function Footer() {
               <Logo />
               <Mascot className="h-9 w-9" />
             </div>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/50">
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/50">
               An annual, national-level IT event by Kathmandu University Computer Club.
             </p>
-            <p className="mt-6 font-mono text-[10px] tracking-[0.18em] text-mint uppercase">
-              #Connect. Compute. Create
-            </p>
+            <p className="mt-6 text-[13px] text-signal">#Connect. Compute. Create</p>
           </div>
 
           <div>
-            <h2 className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-              Contact
-            </h2>
-            <address className="mt-4 space-y-2 text-sm text-white/60 not-italic">
+            <h2 className="text-[12px] text-white/40">Contact</h2>
+            <address className="mt-4 space-y-2 text-[13px] text-white/60 not-italic">
               <p>
                 Kathmandu University
                 <br />
                 Dhulikhel, Kavre, Nepal
               </p>
               <p>
-                <a href="mailto:itmeet@ku.edu.np" className="transition hover:text-mint">
+                <a href="mailto:itmeet@ku.edu.np" className="transition-colors hover:text-white">
                   itmeet@ku.edu.np
                 </a>
               </p>
               <p>
-                <a href="tel:+97711415100" className="transition hover:text-mint">
+                <a href="tel:+97711415100" className="transition-colors hover:text-white">
                   +977 11 415 100
                 </a>
               </p>
@@ -56,17 +52,15 @@ function Footer() {
           </div>
 
           <div>
-            <h2 className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-              Follow us on
-            </h2>
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/60">
+            <h2 className="text-[12px] text-white/40">Follow us</h2>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-white/60">
               {socials.map((social) => (
                 <li key={social.label}>
                   <a
                     href={social.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="transition hover:text-mint"
+                    className="transition-colors hover:text-white"
                   >
                     {social.label}
                   </a>
@@ -74,13 +68,11 @@ function Footer() {
               ))}
             </ul>
 
-            <h2 className="mt-8 font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-              Page
-            </h2>
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/60">
+            <h2 className="mt-8 text-[12px] text-white/40">Page</h2>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-white/60">
               {links.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="transition hover:text-mint">
+                  <a href={link.href} className="transition-colors hover:text-white">
                     {link.label}
                   </a>
                 </li>
@@ -89,7 +81,7 @@ function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 sm:mt-12 font-mono text-[10px] tracking-[0.16em] text-white/35 uppercase">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-[12px] text-white/35 sm:mt-12">
           <p>© 2026 IT Meet · KUCC</p>
           <p>Made in Dhulikhel</p>
         </div>

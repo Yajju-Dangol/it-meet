@@ -69,7 +69,7 @@ function EventDialog({ event, from, onClose }: EventDialogProps) {
       <div
         onClick={close}
         aria-hidden="true"
-        className="event-backdrop absolute inset-0 bg-ink/80 backdrop-blur-sm"
+        className="event-backdrop absolute inset-0 bg-ink/85"
         style={{ animation: 'event-backdrop-in 240ms ease-out both' }}
       />
 
@@ -77,13 +77,13 @@ function EventDialog({ event, from, onClose }: EventDialogProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={`event-${event.slug}-title`}
-        className="event-panel absolute overflow-hidden border border-white/10 bg-navy shadow-[0_40px_120px_-30px_rgba(0,0,0,0.85)]"
+        className="event-panel absolute overflow-hidden border border-white/15 bg-navy"
         style={{
           top: to.top,
           left: to.left,
           width: to.width,
           height: to.height,
-          borderRadius: 24,
+          borderRadius: 8,
           animation: closing
             ? 'event-panel-close 200ms ease-in forwards'
             : `event-panel-open 460ms ${EASE} both`,
@@ -98,27 +98,21 @@ function EventDialog({ event, from, onClose }: EventDialogProps) {
           }}
         >
           <div
-            className="event-cover-inner relative h-full overflow-hidden"
+            className="event-cover-inner relative h-full overflow-hidden bg-ink"
             style={{
-              borderRadius: 16,
-              background: 'linear-gradient(158deg, #08202b 0%, #12604f 58%, #3ed598 100%)',
+              borderRadius: 3,
               animation: `event-cover-radius 460ms ${EASE} 40ms both`,
             }}
           >
-            <div className="bg-grid pointer-events-none absolute inset-0 opacity-30" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
-
             <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
-                <span className="rounded-full border border-white/25 bg-ink/40 px-3 py-1 font-mono text-[9px] tracking-[0.16em] text-white uppercase backdrop-blur-sm">
-                  {event.tag}
-                </span>
+                <span className="text-[12px] text-signal">{event.tag}</span>
                 <button
                   ref={closeRef}
                   type="button"
                   onClick={close}
                   aria-label={`Close ${event.name}`}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-ink/40 text-white backdrop-blur-sm transition hover:bg-ink/70"
+                  className="grid h-9 w-9 place-items-center rounded-sm border border-white/20 text-white transition-colors hover:border-white/40 hover:bg-white/10"
                 >
                   <span aria-hidden="true" className="text-lg leading-none">
                     ×
@@ -127,12 +121,10 @@ function EventDialog({ event, from, onClose }: EventDialogProps) {
               </div>
 
               <div>
-                <p className="font-mono text-[10px] tracking-[0.18em] text-mint uppercase">
-                  {event.meta}
-                </p>
+                <p className="text-[12px] text-white/45">{event.meta}</p>
                 <h2
                   id={`event-${event.slug}-title`}
-                  className="event-title mt-2 font-black tracking-[-0.03em] text-white"
+                  className="event-title mt-2 font-bold tracking-[-0.03em] text-white"
                   style={{
                     fontSize: 'clamp(1.7rem, 3.6vw, 2.4rem)',
                     lineHeight: 1.05,
@@ -154,34 +146,31 @@ function EventDialog({ event, from, onClose }: EventDialogProps) {
           }}
         >
           <div className="space-y-6 px-5 pt-6 pb-6 sm:px-7">
-            <p className="max-w-[62ch] text-sm leading-relaxed text-white/70">
+            <p className="max-w-[62ch] text-sm leading-relaxed text-white/65">
               {event.description[0]}
             </p>
 
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10">
+            <dl className="grid grid-cols-2 gap-px border-y border-white/10 bg-white/10">
               {event.format.map((row) => (
                 <div key={row.label} className="bg-navy px-4 py-3">
-                  <dt className="font-mono text-[9px] tracking-[0.16em] text-white/45 uppercase">
-                    {row.label}
-                  </dt>
+                  <dt className="text-[12px] text-white/40">{row.label}</dt>
                   <dd className="mt-1 text-sm text-white">{row.value}</dd>
                 </div>
               ))}
             </dl>
 
             <div>
-              <h3 className="font-mono text-[9px] tracking-[0.18em] text-white/45 uppercase">
-                How it runs
-              </h3>
-              <ol className="mt-3 space-y-3 border-l border-white/15 pl-5">
-                {event.rounds.map((round) => (
-                  <li key={round.title} className="relative">
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-1.5 -left-[24px] h-2 w-2 rounded-full bg-mint ring-4 ring-navy"
-                    />
-                    <p className="text-sm font-semibold text-white">{round.title}</p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-white/55">{round.text}</p>
+              <h3 className="text-[12px] text-white/40">How it runs</h3>
+              <ol className="mt-3 space-y-3">
+                {event.rounds.map((round, index) => (
+                  <li key={round.title} className="grid grid-cols-[2rem_1fr] gap-3">
+                    <span className="pt-0.5 text-[12px] text-white/30">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-white">{round.title}</p>
+                      <p className="mt-0.5 text-sm leading-relaxed text-white/55">{round.text}</p>
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -189,12 +178,12 @@ function EventDialog({ event, from, onClose }: EventDialogProps) {
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
               <p className="text-sm text-white/55">
-                Prize <span className="ml-1 font-semibold text-mint">{event.prize}</span>
+                Prize <span className="ml-1 font-semibold text-white">{event.prize}</span>
               </p>
               <a
                 href="#register"
                 onClick={close}
-                className="rounded-full bg-mint px-6 py-2.5 text-sm font-semibold text-ink transition hover:bg-white"
+                className="rounded-sm bg-signal px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white"
               >
                 Register for {event.name}
               </a>

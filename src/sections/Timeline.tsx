@@ -10,7 +10,7 @@ const days = [
     day: 'Day 02',
     date: '21 Jan',
     title: 'Idea Pitching & Empower Her',
-    text: 'Teams pitch early ideas to a panel. Empower Her close with a showcase and a meet-up.',
+    text: 'Teams pitch early ideas to a panel. Empower Her closes with a showcase and a meet-up.',
     items: ['Idea Pitching', 'Empower Her showcase', 'Meet-up'],
   },
   {
@@ -49,47 +49,38 @@ function Timeline() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">
-              03 — Timeline
-            </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <p className="text-[12px] text-white/40">03 — Timeline</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-[-0.02em] text-white sm:text-5xl">
               Six days, in order.
             </h2>
           </div>
-          <p className="max-w-sm text-sm text-white/50">
+          <p className="max-w-sm text-[13px] leading-relaxed text-white/45">
             A plan of the week. Times are confirmed closer to the date.
           </p>
         </div>
 
-        <ol className="mt-10 border-l border-white/15 sm:mt-14">
+        <ol className="mt-10 grid gap-px border-t border-white/10 sm:mt-14">
           {days.map((item) => (
-            <li key={item.day} className="relative pb-8 pl-6 last:pb-0 sm:pl-10">
-              <span
-                aria-hidden="true"
-                className="absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full bg-mint ring-4 ring-ink"
-              />
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <span className="font-mono text-[10px] tracking-[0.18em] text-mint uppercase">
-                  {item.day}
-                </span>
-                <span className="font-mono text-[10px] tracking-[0.14em] text-white/40 uppercase">
-                  {item.date}
-                </span>
+            <li
+              key={item.day}
+              className="grid gap-3 border-b border-white/10 py-6 sm:grid-cols-[9rem_1fr] sm:gap-8 sm:py-7"
+            >
+              <div className="flex items-baseline gap-3 sm:block">
+                <p className="text-[13px] font-medium text-white">{item.date}</p>
+                <p className="text-[12px] text-white/35 sm:mt-1">{item.day}</p>
               </div>
-              <h3 className="mt-2 text-lg font-bold tracking-tight text-white sm:text-xl">
-                {item.title}
-              </h3>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">{item.text}</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {item.items.map((tag) => (
-                  <li
-                    key={tag}
-                    className="rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-white/55 uppercase"
-                  >
-                    {tag}
-                  </li>
-                ))}
-              </ul>
+
+              <div>
+                <h3 className="text-lg font-semibold tracking-[-0.01em] text-white sm:text-xl">
+                  {item.title}
+                </h3>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">{item.text}</p>
+                <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-white/40">
+                  {item.items.map((tag) => (
+                    <li key={tag}>{tag}</li>
+                  ))}
+                </ul>
+              </div>
             </li>
           ))}
         </ol>

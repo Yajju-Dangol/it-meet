@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="132" viewBox="0 0 148 132">
+  <g fill="#ffffff" fill-opacity="0.14" font-family="ui-monospace, Menlo, monospace" font-size="10">
+    <text x="4" y="14">#</text>
+    <text x="26" y="14">%</text>
+    <text x="48" y="14">#</text>
+    <text x="70" y="14">@</text>
+    <text x="92" y="14">+</text>
+    <text x="114" y="14">=</text>
+    <text x="136" y="14">%</text>
+    <text x="16" y="60">@</text>
+    <text x="38" y="60">=</text>
+    <text x="60" y="60">%</text>
+    <text x="82" y="60">#</text>
+    <text x="104" y="60">+</text>
+    <text x="126" y="60">#</text>
+    <text x="4" y="106">+</text>
+    <text x="26" y="106">#</text>
+    <text x="48" y="106">=</text>
+    <text x="70" y="106">%</text>
+    <text x="92" y="106">@</text>
+    <text x="114" y="106">#</text>
+    <text x="136" y="106">+</text>
+  </g>
+</svg>

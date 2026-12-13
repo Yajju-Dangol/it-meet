@@ -24,47 +24,48 @@ function Events() {
     <section id="events" className="border-b border-white/10 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="max-w-xl text-3xl font-bold tracking-[-0.02em] text-white sm:text-5xl">
-            Pick your arena.
-          </h2>
-          <a href="#timeline" className="text-sm font-semibold text-mint transition hover:text-white">
-            See the timeline →
+          <div>
+            <p className="text-[12px] text-white/40">04 — Events</p>
+            <h2 className="mt-4 max-w-xl text-3xl font-bold tracking-[-0.02em] text-white sm:text-5xl">
+              Pick your arena.
+            </h2>
+          </div>
+          <a
+            href="#timeline"
+            className="text-sm font-semibold text-signal transition-colors hover:text-white"
+          >
+            See the timeline
           </a>
         </div>
 
-        <ul className="mt-8 grid gap-4 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((event, index) => (
-            <li key={event.slug} className={index === 0 ? 'lg:col-span-1' : undefined}>
+        <ul className="mt-10 grid gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {events.map((event) => (
+            <li key={event.slug}>
               <button
                 type="button"
                 onClick={(clickEvent) => showEvent(event, clickEvent.currentTarget)}
                 aria-haspopup="dialog"
-                className="group relative flex h-64 w-full flex-col justify-between overflow-hidden rounded-xl border border-white/10 p-5 text-left transition hover:border-mint/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
-                style={{
-                  background: 'linear-gradient(160deg, #08202b 0%, #10514a 62%, #2fae83 100%)',
-                }}
+                className="folder group relative block h-[268px] w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal sm:h-[300px]"
               >
-                <span className="bg-grid pointer-events-none absolute inset-0 opacity-30" />
-                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/45 to-ink/10" />
+                <span aria-hidden="true" className="folder-back absolute inset-0" />
+                <span aria-hidden="true" className="folder-face absolute inset-px" />
 
-                <span className="relative flex items-start justify-between gap-3">
-                  <span className="rounded-full border border-white/25 bg-ink/40 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-white uppercase backdrop-blur-sm">
-                    {event.tag}
+                <span className="relative flex h-full flex-col justify-between px-6 pt-[20%] pb-6">
+                  <span className="flex items-start justify-between gap-3 text-[12px] text-white/45">
+                    <span>{event.tag}</span>
+                    <span>{event.meta.split('·')[0].trim()}</span>
                   </span>
-                  <span className="font-mono text-[10px] tracking-[0.14em] text-white/60 uppercase">
-                    {event.meta.split('·')[0].trim()}
-                  </span>
-                </span>
 
-                <span className="relative block">
-                  <h3 className="text-2xl font-black tracking-[-0.02em] text-white">
-                    {event.name}
-                  </h3>
-                  <span className="mt-2 block max-w-[34ch] text-sm leading-relaxed text-white/70">
-                    {event.summary}
-                  </span>
-                  <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-mint px-4 py-2 text-xs font-semibold text-ink transition group-hover:bg-white">
-                    Open event
+                  <span className="block">
+                    <span className="block font-display text-xl font-bold tracking-[-0.02em] text-white sm:text-2xl">
+                      {event.name}
+                    </span>
+                    <span className="mt-2 block max-w-[32ch] text-[13px] leading-relaxed text-white/60">
+                      {event.summary}
+                    </span>
+                    <span className="mt-4 inline-block text-[13px] font-semibold text-signal transition-colors group-hover:text-white">
+                      Open event
+                    </span>
                   </span>
                 </span>
               </button>
@@ -73,9 +74,7 @@ function Events() {
         </ul>
       </div>
 
-      {open && (
-        <EventDialog event={open.event} from={open.from} onClose={closeEvent} />
-      )}
+      {open && <EventDialog event={open.event} from={open.from} onClose={closeEvent} />}
     </section>
   )
 }

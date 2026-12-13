@@ -10,25 +10,20 @@ const mapLink =
 
 function Location() {
   return (
-    <section id="location" className="relative overflow-hidden border-b border-white/10 py-16 sm:py-24">
-      <div className="bg-grid pointer-events-none absolute inset-0 opacity-30" />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
+    <section id="location" className="border-b border-white/10 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">
-              05 — Location
-            </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <p className="text-[12px] text-white/40">05 — Location</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-[-0.02em] text-white sm:text-5xl">
               Find us in Dhulikhel.
             </h2>
           </div>
-          <p className="font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase">
-            27.6194° N · 85.5472° E
-          </p>
+          <p className="text-[12px] text-white/35">27.6194° N · 85.5472° E</p>
         </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.55fr_1fr]">
-          <div className="overflow-hidden rounded-xl border border-white/12 bg-ink">
+        <div className="mt-10 grid gap-px border-y border-white/10 bg-white/10 sm:mt-14 lg:grid-cols-[1.55fr_1fr]">
+          <div className="overflow-hidden bg-ink">
             <iframe
               title="Map of Kathmandu University, Dhulikhel"
               src={mapEmbed}
@@ -42,11 +37,9 @@ function Location() {
             />
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-navy/60 p-5 sm:p-7">
+          <div className="flex flex-col justify-between bg-ink p-5 sm:p-7">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-                Venue
-              </p>
+              <p className="text-[12px] text-white/40">Venue</p>
               <address className="mt-3 space-y-0.5 text-lg leading-relaxed text-white not-italic">
                 {address.map((line) => (
                   <span key={line} className="block">
@@ -65,7 +58,7 @@ function Location() {
                 href={mapLink}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-full bg-mint px-6 py-3 text-center text-sm font-semibold text-ink transition hover:bg-white"
+                className="rounded-sm bg-signal px-5 py-2.5 text-center text-sm font-semibold text-ink transition-colors hover:bg-white"
               >
                 Get directions
               </a>
@@ -73,7 +66,7 @@ function Location() {
                 href="https://www.google.com/maps/search/?api=1&query=Kathmandu+University+Dhulikhel"
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-full border border-white/20 px-6 py-3 text-center text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
+                className="rounded-sm border border-white/20 px-5 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/[0.05]"
               >
                 Open in Google Maps
               </a>
@@ -81,11 +74,11 @@ function Location() {
           </div>
         </div>
 
-        <div className="mt-6 flex items-center gap-4 rounded-xl border border-white/10 bg-ink/70 p-4">
-          <Mascot className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
-          <p className="text-sm leading-relaxed text-white/60">
-            <span className="font-semibold text-white">Meet me at the gate.</span> Our penguin will
-            be at the main entrance to point you to the registration desk.
+        <div className="mt-6 flex items-center gap-4 border-t border-white/10 pt-6">
+          <Mascot className="h-12 w-12 shrink-0" />
+          <p className="text-[13px] leading-relaxed text-white/50">
+            <span className="text-white">Meet me at the gate.</span> Our penguin will be at the main
+            entrance to point you to the registration desk.
           </p>
         </div>
       </div>

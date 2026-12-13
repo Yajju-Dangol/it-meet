@@ -9,6 +9,14 @@
       content="IT Meet 2026 — a national-level IT festival by Kathmandu University Computer Club. Competitions, workshops and talks in Dhulikhel, Nepal."
     />
     <title>IT Meet 2026</title>
+    <script>
+      try {
+        var saved = localStorage.getItem('itmeet-theme')
+        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark'
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

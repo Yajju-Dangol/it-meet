@@ -11,14 +11,12 @@ const tiers = [
 
 function Sponsors() {
   return (
-    <section id="sponsors" className="border-b border-white/10 bg-navy/40 py-16 sm:py-24">
+    <section id="sponsors" className="border-b border-white/10 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start lg:gap-16">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">
-              06 — Sponsors
-            </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            <p className="text-[12px] text-white/40">06 — Sponsors</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-[-0.02em] text-white sm:text-5xl">
               Back the next wave of builders.
             </h2>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-white/55">
@@ -27,19 +25,22 @@ function Sponsors() {
             </p>
             <a
               href="mailto:itmeet@ku.edu.np"
-              className="mt-7 inline-block rounded-full border border-mint/50 px-6 py-2.5 text-sm font-semibold text-mint transition hover:bg-mint hover:text-ink"
+              className="mt-7 inline-block rounded-sm border border-signal px-5 py-2.5 text-sm font-semibold text-signal transition-colors hover:bg-signal hover:text-ink"
             >
               Become a sponsor
             </a>
           </div>
 
-          <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-4">
-            {tiers.map((tier) => (
+          <ul className="border-t border-white/10">
+            {tiers.map((tier, index) => (
               <li
                 key={tier}
-                className="flex min-h-24 items-end bg-ink p-4 font-mono text-[10px] tracking-[0.14em] text-white/45 uppercase"
+                className="flex items-center justify-between gap-4 border-b border-white/10 py-3.5 text-sm"
               >
-                {tier}
+                <span className="text-white">{tier}</span>
+                <span className="text-[12px] text-white/30">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
               </li>
             ))}
           </ul>
