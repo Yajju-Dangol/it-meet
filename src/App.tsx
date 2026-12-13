@@ -13,8 +13,8 @@ import Register from './sections/Register'
 import Sponsors from './sections/Sponsors'
 
 function App() {
-  // The page waits behind the first-load screen, so the stickers, the folder
-  // art and the background field all start once, after the loader is gone.
+  // The page mounts and paints behind the first-load screen, so its images,
+  // stickers and background field are ready the moment the loader fades out.
   const [ready, setReady] = useState(false)
 
   // Smooth scroll for every in-page link.
@@ -26,7 +26,6 @@ function App() {
   // The ASCII field sits in a pointer-events-none layer behind the page, so its
   // own pointermove cursor-resolve would never fire. Forward window moves to it.
   useEffect(() => {
-    if (!ready) return
     const canvas = document.querySelector<HTMLCanvasElement>('.ascii-dither-bg canvas')
     if (!canvas) return
     const forward = (e: PointerEvent) => {
@@ -45,41 +44,37 @@ function App() {
       window.removeEventListener('pointermove', forward)
       document.documentElement.removeEventListener('pointerleave', leave)
     }
-  }, [ready])
+  }, [])
 
   return (
     <div className="relative min-h-svh">
       {/* Blue first-load screen with the running penguin and the counter. */}
       {!ready && <LoadingScreen onDone={() => setReady(true)} />}
 
-      {ready && (
-        <>
-          {/* Full-page ASCII dither background: animated noise field in ascii
-              mode. height fills the fixed layer; pointer-events stay none so
-              the page keeps receiving clicks/scroll. Glyphs inherit soft white. */}
-          <div
-            className="ascii-dither-bg pointer-events-none fixed inset-0 z-0 text-white/50"
-            aria-hidden="true"
-            {...{ 'data-glisse-backdrop': '' }}
-          >
-            <AsciiDitherMedia mode="ascii" cellSize={16} cursorRadius={150} />
-          </div>
+      {/* Full-page ASCII dither background: animated noise field in ascii
+          mode. height fills the fixed layer; pointer-events stay none so the
+          page keeps receiving clicks/scroll. Glyphs inherit soft white. */}
+      <div
+        className="ascii-dither-bg pointer-events-none fixed inset-0 z-0 text-white/50"
+        aria-hidden="true"
+        {...{ 'data-glisse-backdrop': '' }}
+      >
+        <AsciiDitherMedia mode="ascii" cellSize={16} cursorRadius={150} />
+      </div>
 
-          <div className="relative z-10">
-            <Nav />
-            <main>
-              <Hero />
-              <About />
-              <Legacy />
-              <Events />
-              <Sponsors />
-              <Faq />
-              <Register />
-            </main>
-            <Footer />
-          </div>
-        </>
-      )}
+      <div className="relative z-10">
+        <Nav />
+        <main>
+          <Hero />
+          <About />
+          <Legacy />
+          <Events />
+          <Sponsors />
+          <Faq />
+          <Register />
+        </main>
+        <Footer />
+      </div>
     </div>
   )
 }
