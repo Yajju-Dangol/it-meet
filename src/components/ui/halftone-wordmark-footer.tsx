@@ -11,6 +11,7 @@
 // is fetched: the faces come from the host page or the fallback stacks.
 
 import * as React from 'react'
+import { scrollToTop } from '../../lib/smooth-scroll'
 
 export interface HalftonePalette {
   /** The footer background. */
@@ -516,9 +517,7 @@ export default function HalftoneWordmarkFooter({
     }
   }, [key])
 
-  const toTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const toTop = () => scrollToTop()
 
   return (
     <footer

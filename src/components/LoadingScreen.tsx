@@ -26,8 +26,11 @@ const LOAD_FALLBACK_MS = 1200
  * First-load screen: the landing page's blue ASCII field, the running penguin
  * crossing the bottom, and a big counter from 0 to 100 in a straight line.
  */
-export default function LoadingScreen() {
+export default function LoadingScreen({ onDone }: { onDone?: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null)
+  // kept in a ref so the countdown effect never restarts on a new callback
+  const doneRef = useRef(onDone)
+  doneRef.current = onDone
   const [percent, setPercent] = useState(0)
   const [started, setStarted] = useState(false)
   const [fading, setFading] = useState(false)
@@ -61,7 +64,10 @@ export default function LoadingScreen() {
       }
 
       setFading(true)
-      timer = window.setTimeout(() => setHidden(true), FADE_MS)
+      timer = window.setTimeout(() => {
+        setHidden(true)
+        doneRef.current?.()
+      }, FADE_MS)
     }
 
     raf = requestAnimationFrame(tick)

@@ -22,7 +22,7 @@ function Nav() {
     <header className="pointer-events-none fixed inset-x-0 top-4 z-50 sm:top-5">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         {/* Bubble 1: logo */}
-        <GlassSurface width="auto" {...bubble} className="nav-glass pointer-events-auto shrink-0">
+        <GlassSurface width="auto" {...bubble} refraction={false} className="nav-glass pointer-events-auto shrink-0">
           <a
             href="#top"
             aria-label="IT Meet 2026 home"
@@ -45,7 +45,7 @@ function Nav() {
         {/* Wrapper carries the responsive hide: GlassSurface's own CSS sets
             display on its root, which overrides Tailwind's `hidden`. */}
         <div className="hidden shrink-0 lg:block">
-        <GlassSurface width={432} {...bubble} className="nav-glass pointer-events-auto">
+        <GlassSurface width={432} {...bubble} refraction={false} className="nav-glass pointer-events-auto">
           <nav
             aria-label="Sections"
             className="flex h-full items-center justify-center gap-7 px-7 font-mono text-[11px] tracking-[0.2em] text-white uppercase"
@@ -66,6 +66,7 @@ function Nav() {
           backgroundOpacity={0.18}
           saturation={1.6}
           distortionScale={-120}
+          refraction={false}
           className="nav-glass nav-glass-register pointer-events-auto shrink-0"
         >
           <a

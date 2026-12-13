@@ -25,3 +25,9 @@ dist-ssr
 
 # Chat attachments
 .cloud-attachments
+
+# Agent tooling (local only)
+.agents/
+.claude/
+skills-lock.json
+.scratch/

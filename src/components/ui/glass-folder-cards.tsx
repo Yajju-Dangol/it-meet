@@ -571,16 +571,40 @@ function ArtCanvas({
   React.useEffect(() => {
     let live = true
     setReady(false)
-    paint(JSON.parse(key) as ArtRecipe, seed, pw, ph, priority).then((src) => {
-      const c = ref.current
-      if (!live || !c) return
-      c.width = src.width
-      c.height = src.height
-      c.getContext("2d")?.drawImage(src, 0, 0)
-      setReady(true)
-    })
+    const el = ref.current
+    let started = false
+    const start = () => {
+      if (started) return
+      started = true
+      paint(JSON.parse(key) as ArtRecipe, seed, pw, ph, priority).then((src) => {
+        const c = ref.current
+        if (!live || !c) return
+        c.width = src.width
+        c.height = src.height
+        c.getContext("2d")?.drawImage(src, 0, 0)
+        setReady(true)
+      })
+    }
+    // The art is heavy, so a card keeps its slot but only paints when the
+    // reader is close enough to see it.
+    if (!el || typeof IntersectionObserver === "undefined") {
+      start()
+      return () => {
+        live = false
+      }
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        io.disconnect()
+        start()
+      },
+      { rootMargin: "700px" },
+    )
+    io.observe(el)
     return () => {
       live = false
+      io.disconnect()
     }
   }, [key, seed, pw, ph, priority])
 

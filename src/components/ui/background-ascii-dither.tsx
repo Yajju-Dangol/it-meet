@@ -10,6 +10,11 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
 
 type Mode = "ascii" | "dither" | "dot";
 
+/** The field is slow, so 30 fps looks the same and costs half the work. */
+const FRAME_MS = 1000 / 30;
+/** per drawn frame, kept so the drift speed does not change with the fps cap */
+const TIME_STEP = 0.028 * (FRAME_MS / (1000 / 60));
+
 // cheap flowing value-noise, no deps
 function noise(x: number, y: number, t: number): number {
   const v =
@@ -54,7 +59,6 @@ export function AsciiDitherMedia({
     const readTokens = () => {
       fg = getComputedStyle(canvas).color;
     };
-    readTokens();
 
     let cols = 0;
     let rows = 0;
@@ -63,6 +67,7 @@ export function AsciiDitherMedia({
     const cursor = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4 };
     let raf = 0;
     let t = 0;
+    let last = 0;
     // bumped on every sampleImage() dispatch so a late-resolving onload from
     // a superseded resize (rapid window-resize) can detect it's stale and
     // bail instead of writing imageLum sized to an out-of-date cols/rows
@@ -79,6 +84,7 @@ export function AsciiDitherMedia({
       ctx.font = `${cellSize * 0.85}px "GeistMono", ui-monospace, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+      readTokens();
       if (src) sampleImage();
     };
 
@@ -130,17 +136,17 @@ export function AsciiDitherMedia({
     const draw = () => {
       const { width, height } = canvas.getBoundingClientRect();
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = fg;
       // ease cursor for a trailing resolve
       cursor.x += (cursor.tx - cursor.x) * 0.12;
       cursor.y += (cursor.ty - cursor.y) * 0.12;
       const r2 = cursorRadius * cursorRadius;
+      ctx.fillStyle = fg;
 
       for (let gy = 0; gy < rows; gy++) {
         for (let gx = 0; gx < cols; gx++) {
           // gamma deepens the noise floor: large areas go empty, crests pop.
           // x-advection makes the field travel, not just undulate in place
-          let lum = imageLum
+          const lum = imageLum
             ? imageLum[gy * cols + gx]
             : Math.pow(noise(gx * 0.35 + t * 0.22, gy * 0.35, t), 1.7);
           const px = gx * cellSize + cellSize / 2;
@@ -149,23 +155,24 @@ export function AsciiDitherMedia({
           const dx = px - cursor.x;
           const dy = py - cursor.y;
           const d2 = dx * dx + dy * dy;
-          if (d2 < r2 * 4) lum = Math.min(1, lum + Math.exp(-d2 / r2) * 0.7);
+          let boosted = lum;
+          if (d2 < r2 * 4) boosted = Math.min(1, lum + Math.exp(-d2 / r2) * 0.7);
 
           if (mode === "ascii") {
-            const ch = ASCII_RAMP[Math.floor(lum * (ASCII_RAMP.length - 1))];
+            const ch = ASCII_RAMP[Math.floor(boosted * (ASCII_RAMP.length - 1))];
             if (ch !== " ") {
-              ctx.globalAlpha = 0.25 + lum * 0.75;
+              ctx.globalAlpha = 0.25 + boosted * 0.75;
               ctx.fillText(ch, px, py);
             }
           } else if (mode === "dither") {
-            if (lum > BAYER[(gy % 4) * 4 + (gx % 4)]) {
+            if (boosted > BAYER[(gy % 4) * 4 + (gx % 4)]) {
               ctx.globalAlpha = 0.9;
               ctx.fillRect(px - 1, py - 1, 2, 2);
             }
           } else {
-            const rad = (lum * cellSize) / 2.4;
+            const rad = (boosted * cellSize) / 2.4;
             if (rad > 0.4) {
-              ctx.globalAlpha = 0.3 + lum * 0.7;
+              ctx.globalAlpha = 0.3 + boosted * 0.7;
               ctx.beginPath();
               ctx.arc(px, py, rad, 0, Math.PI * 2);
               ctx.fill();
@@ -176,10 +183,13 @@ export function AsciiDitherMedia({
       ctx.globalAlpha = 1;
     };
 
-    const loop = () => {
-      t += 0.028;
-      draw();
+    // 30 fps cap: skip frames the eye cannot use, keep the output identical
+    const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
+      if (now - last < FRAME_MS - 2) return;
+      last = now;
+      t += TIME_STEP;
+      draw();
     };
 
     const onPointer = (e: PointerEvent) => {

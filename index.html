@@ -10,12 +10,19 @@
       content="IT Meet 2026 — a national-level IT festival by Kathmandu University Computer Club. Competitions, workshops and talks in Dhulikhel, Nepal."
     />
     <title>IT Meet 2026</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- One local file: no third-party font request, no blocking stylesheet. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/archivo-black-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <!-- Hero stickers are small rasters now, so they land during the loader. -->
+    <link rel="preload" as="image" href="/ku-sticker.webp" />
+    <link rel="preload" as="image" href="/clash-royale-sticker.webp" />
+    <link rel="preload" as="image" href="/claude-sticker.webp" />
+    <link rel="preload" as="image" href="/docker-sticker.webp" />
   </head>
   <body>
     <div id="root"></div>

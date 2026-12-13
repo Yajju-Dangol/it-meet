@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import StickerPeel from '../components/StickerPeel'
 import { VaporCountdown } from '../components/ui/countdown-vapor-digits'
+import { scrollToTarget } from '../lib/smooth-scroll'
 
-const goTo = (href: string) => {
-  document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
-}
+const goTo = (href: string) => scrollToTarget(href)
 
 // The component only shows HH:MM:SS (99h cap), so once we're weeks out this
 // reads as a daily clock — it counts down the final 99 hours verbatim.
@@ -37,11 +36,11 @@ const ACTIONS = [
 
 const ART: { id: StickerId; src: string; rotate: number; finish?: 'gloss' | 'matte' | 'holo' }[] = [
   { id: 'pink', src: '/stickers/do-good-pink.png', rotate: -8 },
-  { id: 'clash', src: '/clash-royale-sticker.svg', rotate: 6 },
-  { id: 'claude', src: '/claude-sticker.svg', rotate: -6 },
+  { id: 'clash', src: '/clash-royale-sticker.webp', rotate: 6 },
+  { id: 'claude', src: '/claude-sticker.webp', rotate: -6 },
   { id: 'mascot', src: '/animation-mascot.svg', rotate: 4 },
-  { id: 'docker', src: '/docker-sticker.svg', rotate: -5 },
-  { id: 'ku', src: '/ku-sticker.svg', rotate: 5 },
+  { id: 'docker', src: '/docker-sticker.webp', rotate: -5 },
+  { id: 'ku', src: '/ku-sticker.webp', rotate: 5 },
   { id: 'purpose', src: '/stickers/give-a-purpose.png', rotate: -3, finish: 'holo' },
   { id: 'apple', src: '/stickers/apple.png', rotate: -4 },
 ]
