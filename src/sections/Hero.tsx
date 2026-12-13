@@ -62,14 +62,14 @@ const sideAt = (width: number, size: number, y: number, dir: -1 | 1): Place => {
 // eyebrow top 226, subline bottom 426, CTA row 447-517, stage bottom 640.
 const MOBILE: Layout = {
   stickers: {
-    pink: { w: 86, x: -104, y: -208 },
-    mascot: { w: 48, x: 112, y: -204 },
-    clash: { w: 46, x: -112, y: -134 },
-    claude: { w: 64, x: 0, y: -134 },
-    ku: { w: 56, x: 110, y: -130 },
-    purpose: { w: 84, x: -108, y: 262 },
-    docker: { w: 70, x: 6, y: 268 },
-    apple: { w: 46, x: 112, y: 264 },
+    pink: { w: 103, x: -104, y: -208 },
+    mascot: { w: 58, x: 112, y: -204 },
+    clash: { w: 55, x: -112, y: -134 },
+    claude: { w: 77, x: 0, y: -134 },
+    ku: { w: 67, x: 110, y: -130 },
+    purpose: { w: 101, x: -108, y: 262 },
+    docker: { w: 84, x: 6, y: 268 },
+    apple: { w: 55, x: 112, y: 264 },
   },
   buttons: {
     register: { w: 140, x: -74, y: 162 },
@@ -157,11 +157,27 @@ function Hero() {
   const [width, setWidth] = useState(() =>
     typeof window === 'undefined' ? 1280 : window.innerWidth,
   )
+  // Touch screens get plain pictures: the peel needs a hovering pointer, and
+  // ten WebGL canvases cost a phone far more than they give back.
+  const [staticStickers, setStaticStickers] = useState(false)
+
   useEffect(() => {
     const update = () => setWidth(window.innerWidth)
     update()
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
+  }, [])
+
+  useEffect(() => {
+    const media = window.matchMedia('(pointer: coarse)')
+    const sync = () => setStaticStickers(media.matches || window.innerWidth < 640)
+    sync()
+    media.addEventListener('change', sync)
+    window.addEventListener('resize', sync)
+    return () => {
+      media.removeEventListener('change', sync)
+      window.removeEventListener('resize', sync)
+    }
   }, [])
 
   const layout = layoutFor(width)
@@ -193,6 +209,23 @@ function Hero() {
         {ART.map((art) => {
           const place = layout.stickers[art.id]
           if (!place) return null
+          if (staticStickers) {
+            return (
+              <img
+                key={`${art.id}-${key}`}
+                src={art.src}
+                alt=""
+                draggable={false}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-1/2 max-w-none select-none"
+                style={{
+                  width: place.w,
+                  transform: `translate(-50%, -50%) translate(${place.x}px, ${place.y}px) rotate(${art.rotate}deg)`,
+                  filter: 'drop-shadow(0 10px 16px rgb(0 0 0 / 0.28))',
+                }}
+              />
+            )
+          }
           return (
             <StickerPeel
               key={`${art.id}-${key}`}
@@ -207,8 +240,25 @@ function Hero() {
           )
         })}
 
-        {ACTIONS.map(({ id, src, rotate, href }) => {
+        {ACTIONS.map(({ id, src, rotate, href, label }) => {
           const place = layout.buttons[id]
+          if (staticStickers) {
+            return (
+              <button
+                key={`${id}-${key}`}
+                type="button"
+                onClick={() => goTo(href)}
+                className="absolute top-1/2 left-1/2 border-0 bg-transparent p-0"
+                style={{
+                  width: place.w,
+                  transform: `translate(-50%, -50%) translate(${place.x}px, ${place.y}px) rotate(${rotate}deg)`,
+                  filter: 'drop-shadow(0 10px 16px rgb(0 0 0 / 0.28))',
+                }}
+              >
+                <img src={src} alt={label} draggable={false} className="block h-auto w-full" />
+              </button>
+            )
+          }
           return (
             <StickerPeel
               key={`${id}-${key}`}
