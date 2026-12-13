@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import LoadingScreen from './components/LoadingScreen'
 import Nav from './components/Nav'
 import AsciiDitherMedia from './components/ui/background-ascii-dither'
 import About from './sections/About'
@@ -36,6 +37,9 @@ function App() {
 
   return (
     <div className="relative min-h-svh">
+      {/* Blue first-load screen with the running penguin and the counter. */}
+      <LoadingScreen />
+
       {/* Full-page ASCII dither background: animated noise field in ascii mode.
           height fills the fixed layer; pointer-events stay none so the page
           keeps receiving clicks/scroll. Glyphs inherit a soft white ink. */}
