@@ -91,7 +91,6 @@ function Events() {
                 seed={3 + index * 7}
                 action="none"
                 width={folderWidth}
-                appearDelay={(index % 3) * 120}
                 files={[{ name: event.name, meta: event.date }]}
               />
             </li>

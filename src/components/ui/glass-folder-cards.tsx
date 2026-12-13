@@ -109,10 +109,6 @@ export type GlassFolderProps = {
   onFileSelect?: (file: FolderFile, index: number) => void
   /** Width in px. Everything else scales with it; the height is 0.96 × width. */
   width?: number
-  /** Assemble itself the first time it scrolls into view. */
-  appear?: boolean
-  /** Delay before that entrance, in ms — for staggering a row of folders. */
-  appearDelay?: number
   className?: string
   style?: React.CSSProperties
 }
@@ -670,8 +666,6 @@ export default function GlassFolder({
   onOpenChange,
   onFileSelect,
   width = 340,
-  appear = true,
-  appearDelay = 0,
   className,
   style,
 }: GlassFolderProps) {
@@ -699,34 +693,9 @@ export default function GlassFolder({
     [openProp, onOpenChange],
   )
   const [menuOpen, setMenuOpen] = React.useState(false)
-  const [entered, setEntered] = React.useState(!appear)
 
   const k = width / W
   const density = Math.min(1.5, Math.max(1, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1)) * k
-
-  // ---- entrance: assemble the first time the folder is on screen ----------
-  React.useEffect(() => {
-    if (!appear) return
-    const el = rootRef.current
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setEntered(true)
-      return
-    }
-    let t = 0
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return
-        io.disconnect()
-        t = window.setTimeout(() => setEntered(true), appearDelay)
-      },
-      { threshold: 0.25 },
-    )
-    io.observe(el)
-    return () => {
-      io.disconnect()
-      window.clearTimeout(t)
-    }
-  }, [appear, appearDelay])
 
   // ---- pointer: light and parallax follow the cursor, no re-renders -------
   React.useEffect(() => {
@@ -840,7 +809,7 @@ export default function GlassFolder({
       className={"gf-root" + (className ? " " + className : "")}
       data-tone={tone}
       data-open={open || undefined}
-      data-entered={entered || undefined}
+
       data-place={labelPlacement}
       style={{ width, height: (H + HEADROOM) * k, ...style }}
     >
@@ -1095,8 +1064,8 @@ const GF_CSS = `
   transform: translate(calc(var(--gf-px) * -7px), calc(var(--gf-py) * -6px)) scale(1.02);
   transition: transform 1.1s var(--gf-ease), opacity 1.2s var(--gf-ease), filter 1.2s var(--gf-ease);
 }
-canvas.gf-art { opacity: 0; filter: blur(14px) saturate(.6); }
-canvas.gf-art[data-ready] { opacity: 1; filter: none; }
+canvas.gf-art { opacity: 0; }
+canvas.gf-art[data-ready] { opacity: 1; }
 .gf-back-sheen {
   position: absolute;
   inset: 0;
@@ -1177,8 +1146,8 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
   object-fit: cover;
   transition: opacity .9s var(--gf-ease), filter .9s var(--gf-ease);
 }
-canvas.gf-sheet-art { opacity: 0; filter: blur(10px); }
-canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
+canvas.gf-sheet-art { opacity: 0; }
+canvas.gf-sheet-art[data-ready] { opacity: 1; }
 .gf-sheet--art::after {
   content: "";
   position: absolute;
@@ -1428,17 +1397,8 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
 .gf-menu-item--danger { color: #d92d20; }
 .gf-root[data-tone="dark"] .gf-menu-item--danger { color: #ff6b5e; }
 
-/* ---- entrance: the folder assembles itself ---------------------------------- */
-.gf-root:not([data-entered]) .gf-back,
-.gf-root:not([data-entered]) .gf-back-rim { translate: 0 22px; opacity: 0; }
-.gf-root:not([data-entered]) .gf-sheet { translate: 0 -120px; opacity: 0; }
-.gf-root:not([data-entered]) .gf-front { translate: 0 46px; opacity: 0; }
-.gf-root:not([data-entered]) .gf-key { opacity: 0; scale: .6; }
-.gf-root:not([data-entered]) .gf-shadow { opacity: 0; }
-.gf-back, .gf-back-rim { transition: translate 1s var(--gf-ease), opacity .9s var(--gf-ease); }
-.gf-root[data-entered] .gf-sheet { transition-delay: calc(var(--gf-depth) * 40ms), 0s, calc(.18s + var(--gf-depth) * 90ms), calc(.18s + var(--gf-depth) * 90ms); }
-.gf-root[data-entered] .gf-front { transition-delay: 0s, .42s, .42s; }
-.gf-key { transition: transform .35s var(--gf-spring), box-shadow .35s var(--gf-ease), opacity .6s var(--gf-ease) .7s, scale .7s var(--gf-spring) .7s; }
+/* No assembling entrance: a folder is complete the moment it is drawn. */
+.gf-key { transition: transform .35s var(--gf-spring), box-shadow .35s var(--gf-ease); }
 
 @media (prefers-reduced-motion: reduce) {
   .gf-root *, .gf-root *::before, .gf-root *::after {
