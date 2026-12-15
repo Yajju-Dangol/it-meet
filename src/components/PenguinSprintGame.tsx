@@ -60,12 +60,47 @@ const FROST = Array.from({ length: 12 }, (_, i) => ({
   duration: 0.55 + ((i * 3) % 5) * 0.1,
 }))
 
+type RarityId = 'common' | 'rare' | 'super' | 'epic' | 'legendary' | 'mythic'
+
+type RarityTier = {
+  id: RarityId
+  label: string
+  rank: number
+  particleColor: string
+}
+
+const RARITY_TIERS = {
+  common: { id: 'common', label: 'COMMON', rank: 0, particleColor: '#94a3b8' },
+  rare: { id: 'rare', label: 'RARE', rank: 1, particleColor: '#34d399' },
+  super: { id: 'super', label: 'SUPER RARE', rank: 2, particleColor: '#38bdf8' },
+  epic: { id: 'epic', label: 'EPIC', rank: 3, particleColor: '#a855f7' },
+  legendary: { id: 'legendary', label: 'LEGENDARY', rank: 4, particleColor: '#fbbf24' },
+  mythic: { id: 'mythic', label: 'MYTHIC BULLSEYE', rank: 5, particleColor: '#fde68a' },
+} as const satisfies Record<RarityId, RarityTier>
+
+const RARITY_PARTICLES = Array.from({ length: 12 }, (_, i) => ({
+  angle: (i * 360) / 12 + (i % 2 === 0 ? 6 : -8),
+  dist: 38 + (i % 3) * 12,
+  size: i % 2 === 0 ? 5 : 4,
+  delay: (i % 4) * 35,
+}))
+
+function rarityFor(accuracy: number, exact: boolean): RarityTier {
+  if (exact) return RARITY_TIERS.mythic
+  if (accuracy >= 92) return RARITY_TIERS.legendary
+  if (accuracy >= 80) return RARITY_TIERS.epic
+  if (accuracy >= 65) return RARITY_TIERS.super
+  if (accuracy >= 45) return RARITY_TIERS.rare
+  return RARITY_TIERS.common
+}
+
 type SprintResult = {
   question: SprintQuestion
   guess: number
   accuracy: number
   distance: number
   sonic: boolean
+  rarity: RarityTier
 }
 
 type SprintRank = {
@@ -86,6 +121,7 @@ function scoreSprint(question: SprintQuestion, rawGuess: number): SprintResult {
     accuracy,
     distance: baseDistance + (sonic ? SONIC_BONUS : 0),
     sonic,
+    rarity: rarityFor(accuracy, sonic),
   }
 }
 
@@ -139,8 +175,8 @@ function cameraFor(penguinWorldX: number, stageWidth: number): number {
 
 const formatNumber = (value: number) => value.toLocaleString('en-US')
 
-const shareTextFor = (totalDistance: number) =>
-  `🐧 I sprinted ${formatNumber(totalDistance)}m across the tundra in IT MEET '26 Penguin Sprint! Can you outrun me?`
+const shareTextFor = (totalDistance: number, rarityLabel: string) =>
+  `🐧 I sprinted ${formatNumber(totalDistance)}m and hit a ${rarityLabel} guess in IT MEET '26 Penguin Sprint!`
 
 const PRIMARY_BTN =
   'inline-flex w-full items-center justify-center rounded-2xl border-[3px] border-white/90 bg-gradient-to-b from-[#bdf2cc] via-[#8fdfab] to-[#63c98a] px-5 py-3.5 text-[14px] font-black tracking-[0.06em] text-[#17472f] uppercase shadow-[0_4px_0_#3f9a67,0_9px_16px_rgba(23,58,85,0.22)] transition hover:brightness-[1.04] active:translate-y-[3px] active:shadow-[0_1px_0_#3f9a67] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b7bb0] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-y-0'
@@ -182,6 +218,63 @@ function StarIcon({ className = 'h-4 w-4' }: { className?: string }) {
         strokeLinejoin="round"
       />
     </svg>
+  )
+}
+
+type RarityVariant = 'float' | 'card' | 'summary'
+
+const RARITY_PILL_SIZE: Record<RarityVariant, string> = {
+  float: 'gap-1.5 px-3.5 py-1.5 text-[12px] tracking-[0.08em]',
+  card: 'gap-2 px-4 py-2 text-[13px] tracking-[0.08em]',
+  summary: 'gap-1.5 px-3 py-1.5 text-[11px] tracking-[0.06em]',
+}
+
+function RarityBadge({
+  rarity,
+  variant = 'card',
+}: {
+  rarity: RarityTier
+  variant?: RarityVariant
+}) {
+  const burst = rarity.rank >= 2
+  return (
+    <span className="ps-rarity-wrap" data-rarity={rarity.id}>
+      {burst && <span className="ps-rarity-aura" aria-hidden="true" />}
+      <span
+        className={`ps-rarity relative z-10 overflow-hidden ${RARITY_PILL_SIZE[variant]}`}
+        data-rarity={rarity.id}
+      >
+        <span className="ps-rarity-sheen" aria-hidden="true" />
+        {burst && (
+          <span className="ps-rarity-label relative z-10 text-[9px] leading-none" aria-hidden="true">
+            ✦
+          </span>
+        )}
+        <span className="ps-rarity-label relative z-10 whitespace-nowrap uppercase">
+          {rarity.label}
+        </span>
+      </span>
+      {burst && (
+        <span className="ps-rarity-burst" aria-hidden="true">
+          {RARITY_PARTICLES.map((particle, index) => (
+            <span
+              key={index}
+              className="ps-rarity-particle"
+              style={
+                {
+                  '--ps-angle': `${particle.angle}deg`,
+                  '--ps-dist': `${particle.dist + (rarity.id === 'mythic' ? 14 : 0)}px`,
+                  '--ps-delay': `${particle.delay}ms`,
+                  '--ps-pc': rarity.particleColor,
+                  width: particle.size,
+                  height: particle.size,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </span>
+      )}
+    </span>
   )
 }
 
@@ -239,16 +332,20 @@ function PenguinSprintGame() {
   const [round, setRound] = useState(0)
   const [results, setResults] = useState<SprintResult[]>([])
   const [phase, setPhase] = useState<Phase>('idle')
-  const [guess, setGuess] = useState(() => questions[0].min)
   const [guessText, setGuessText] = useState('')
   const [hasGuess, setHasGuess] = useState(false)
   const [penguinDistance, setPenguinDistance] = useState(0)
   const [copied, setCopied] = useState(false)
   const [stageWidth, setStageWidth] = useState(0)
   const stageRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const rafRef = useRef(0)
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), [])
+
+  useEffect(() => {
+    if (phase === 'idle') inputRef.current?.focus({ preventScroll: true })
+  }, [phase, round, questions])
 
   useEffect(() => {
     const node = stageRef.current
@@ -264,19 +361,17 @@ function PenguinSprintGame() {
   const totalDistance = results.reduce((sum, r) => sum + r.distance, 0)
   const lastResult = results.length > 0 ? results[results.length - 1] : null
   const rank = rankForDistance(totalDistance)
-  const shareText = shareTextFor(totalDistance)
+  const bestRarity = results.reduce<RarityTier>(
+    (best, result) => (result.rarity.rank > best.rank ? result.rarity : best),
+    RARITY_TIERS.common,
+  )
+  const shareText = shareTextFor(totalDistance, bestRarity.label)
   const penguinWorldX = worldXFor(penguinDistance)
   const cameraX = cameraFor(penguinWorldX, stageWidth)
   const runWidth = stageWidth > 0 && stageWidth < 420 ? 116 : 150
 
   const clampGuess = (value: number, q: SprintQuestion) =>
     Math.min(q.max, Math.max(q.min, Math.round(value)))
-
-  const onSlider = (value: number) => {
-    setGuess(value)
-    setGuessText(String(value))
-    setHasGuess(true)
-  }
 
   const onNumberChange = (raw: string) => {
     setGuessText(raw)
@@ -287,7 +382,6 @@ function PenguinSprintGame() {
     if (!question) return
     const parsed = Number(raw)
     if (Number.isFinite(parsed)) {
-      setGuess(clampGuess(parsed, question))
       setHasGuess(true)
     }
   }
@@ -306,7 +400,6 @@ function PenguinSprintGame() {
       return
     }
     const final = clampGuess(parsed, question)
-    setGuess(final)
     setGuessText(String(final))
     setHasGuess(true)
   }
@@ -316,8 +409,7 @@ function PenguinSprintGame() {
     const parsed = Number(guessText)
     const safeGuess = Number.isFinite(parsed)
       ? clampGuess(parsed, question)
-      : clampGuess(guess, question)
-    setGuess(safeGuess)
+      : question.min
     setGuessText(String(safeGuess))
 
     const result = scoreSprint(question, safeGuess)
@@ -361,8 +453,6 @@ function PenguinSprintGame() {
       return
     }
     setRound(next)
-    const q = questions[next]
-    setGuess(q.min)
     setGuessText('')
     setHasGuess(false)
     setPenguinDistance(0)
@@ -374,7 +464,6 @@ function PenguinSprintGame() {
     setQuestions(nextQuestions)
     setResults([])
     setRound(0)
-    setGuess(nextQuestions[0].min)
     setGuessText('')
     setHasGuess(false)
     setPenguinDistance(0)
@@ -390,9 +479,9 @@ function PenguinSprintGame() {
 
   const liveMessage =
     phase === 'result' && lastResult
-      ? `Actual answer ${lastResult.question.answer} ${lastResult.question.unit}. Your guess ${lastResult.guess}. Accuracy ${lastResult.accuracy} percent. Distance sprinted ${lastResult.distance} metres.`
+      ? `Rarity ${lastResult.rarity.label}. Actual answer ${lastResult.question.answer} ${lastResult.question.unit}. Your guess ${lastResult.guess}. Accuracy ${lastResult.accuracy} percent. Distance sprinted ${lastResult.distance} metres.`
       : phase === 'summary'
-        ? `Run complete. Total distance ${totalDistance} metres. Rank ${rank.title}.`
+        ? `Run complete. Total distance ${totalDistance} metres. Highest rarity ${bestRarity.label}. Rank ${rank.title}.`
         : ''
 
   return (
@@ -597,6 +686,18 @@ function PenguinSprintGame() {
                 </div>
               )}
 
+              {/* Floating rarity banner above the penguin when it lands */}
+              {phase === 'result' && lastResult && (
+                <div
+                  key={`float-rarity-${round}`}
+                  className="pointer-events-none absolute z-30 bottom-[278px] flex -translate-x-1/2 items-end justify-center sm:bottom-[320px] lg:bottom-[338px]"
+                  style={{ left: penguinWorldX }}
+                  aria-hidden="true"
+                >
+                  <RarityBadge rarity={lastResult.rarity} variant="float" />
+                </div>
+              )}
+
               {/* Speed lines and snow spray while sprinting */}
               {phase === 'running' && (
                 <div
@@ -722,60 +823,35 @@ function PenguinSprintGame() {
                   Pick a number between {question.min} and {question.max}.
                 </p>
 
-                <div className="mt-5 space-y-4">
-                  <div>
-                    <label
-                      htmlFor="ps-slider"
-                      className="text-[11px] font-black tracking-[0.12em] text-[#3c6d8f] uppercase"
-                    >
-                      Drag to guess
-                    </label>
+                <div className="mt-5">
+                  <label
+                    htmlFor="ps-number"
+                    className="text-[11px] font-black tracking-[0.12em] text-[#3c6d8f] uppercase"
+                  >
+                    Enter your guess
+                  </label>
+                  <div className="mt-2 flex items-center gap-2 rounded-xl border-2 border-[#8cc6e6] bg-white px-4 py-2.5 shadow-[inset_0_2px_4px_rgba(60,130,175,0.15)] transition focus-within:border-[#2b7bb0]">
                     <input
-                      id="ps-slider"
-                      type="range"
+                      ref={inputRef}
+                      id="ps-number"
+                      type="number"
+                      inputMode="numeric"
                       min={question.min}
                       max={question.max}
                       step={1}
-                      value={guess}
+                      value={guessText}
                       disabled={phase === 'running'}
-                      onChange={(event) => onSlider(Number(event.target.value))}
-                      className="ps-range mt-3 w-full"
+                      placeholder="Your answer"
+                      onChange={(event) => onNumberChange(event.target.value)}
+                      onBlur={onNumberBlur}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') handleSprint()
+                      }}
+                      className="w-full bg-transparent text-lg font-black text-[#123a5c] outline-none placeholder:font-bold placeholder:tracking-normal placeholder:text-[#9bbfd6] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
-                    <div className="mt-2 flex justify-between text-[11px] font-black text-[#4f7f9f]">
-                      <span>{question.min}</span>
-                      <span>{question.max}</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="ps-number"
-                      className="text-[11px] font-black tracking-[0.12em] text-[#3c6d8f] uppercase"
-                    >
-                      Or type an exact number
-                    </label>
-                    <div className="mt-2 flex items-center gap-2 rounded-xl border-2 border-[#8cc6e6] bg-white px-4 py-2.5 shadow-[inset_0_2px_4px_rgba(60,130,175,0.15)] transition focus-within:border-[#2b7bb0]">
-                      <input
-                        id="ps-number"
-                        type="number"
-                        inputMode="numeric"
-                        min={question.min}
-                        max={question.max}
-                        step={1}
-                        value={guessText}
-                        disabled={phase === 'running'}
-                        placeholder="Your answer"
-                        onChange={(event) => onNumberChange(event.target.value)}
-                        onBlur={onNumberBlur}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter') handleSprint()
-                        }}
-                        className="w-full bg-transparent text-lg font-black text-[#123a5c] outline-none placeholder:font-bold placeholder:tracking-normal placeholder:text-[#9bbfd6] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                      />
-                      <span className="shrink-0 text-[11px] font-black tracking-[0.1em] text-[#4f7f9f] uppercase">
-                        {question.unit}
-                      </span>
-                    </div>
+                    <span className="shrink-0 text-[11px] font-black tracking-[0.1em] text-[#4f7f9f] uppercase">
+                      {question.unit}
+                    </span>
                   </div>
                 </div>
 
@@ -788,9 +864,9 @@ function PenguinSprintGame() {
                   >
                     {phase === 'running' ? 'Sprinting…' : 'SPRINT!'}
                   </button>
-                  {!hasGuess && phase === 'idle' && (
+                  {phase === 'idle' && (
                     <p className="mt-3 text-center text-[10px] font-black tracking-[0.1em] text-[#5f8ba8] uppercase">
-                      Drag the slider or type a number first
+                      Type a number and press Enter to sprint
                     </p>
                   )}
                 </div>
@@ -820,7 +896,11 @@ function PenguinSprintGame() {
                   {lastResult.question.question}
                 </p>
 
-                <dl className="mt-4 grid grid-cols-2 gap-2.5">
+                <div className="mt-3.5 flex items-center justify-center rounded-2xl border-2 border-[#9ed3ee] bg-white/85 px-3 py-3 shadow-[inset_0_1px_0_#fff]">
+                  <RarityBadge key={`card-rarity-${round}`} rarity={lastResult.rarity} variant="card" />
+                </div>
+
+                <dl className="mt-3.5 grid grid-cols-2 gap-2.5">
                   <div className="rounded-2xl border-2 border-[#9ed3ee] bg-white/85 p-3.5 shadow-[inset_0_1px_0_#fff]">
                     <dt className="text-[10px] font-black tracking-[0.1em] text-[#4f7f9f] uppercase">
                       Actual Answer
@@ -853,7 +933,7 @@ function PenguinSprintGame() {
                   </div>
                   <div className="rounded-2xl border-2 border-[#3f9a67] bg-gradient-to-b from-[#e3fbeb] to-[#c4f4d0] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                     <dt className="text-[10px] font-black tracking-[0.1em] text-[#1f6b45] uppercase">
-                      Distance Sprinted
+                      Distance Earned
                     </dt>
                     <dd className="mt-1 text-[22px] font-black text-[#1f6b45]">
                       +{formatNumber(lastResult.distance)}m
@@ -890,7 +970,13 @@ function PenguinSprintGame() {
                   </span>
                   <span className="ml-1 text-[30px] sm:text-[34px]">m</span>
                 </p>
-                <p className="mt-4 inline-flex w-fit items-center gap-2 rounded-xl border-2 border-[#7fbde0] bg-gradient-to-b from-white to-[#d3eefb] px-3 py-1.5 text-[12px] font-black tracking-[0.05em] text-[#173a55] uppercase shadow-[inset_0_1px_0_#fff,0_2px_0_rgba(127,189,224,0.5)]">
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-black tracking-[0.1em] text-[#3c6d8f] uppercase">
+                    Highest Rarity
+                  </span>
+                  <RarityBadge key={`best-rarity-${bestRarity.id}`} rarity={bestRarity} variant="summary" />
+                </div>
+                <p className="mt-3 inline-flex w-fit items-center gap-2 rounded-xl border-2 border-[#7fbde0] bg-gradient-to-b from-white to-[#d3eefb] px-3 py-1.5 text-[12px] font-black tracking-[0.05em] text-[#173a55] uppercase shadow-[inset_0_1px_0_#fff,0_2px_0_rgba(127,189,224,0.5)]">
                   <StarIcon className="h-4 w-4" />
                   {rank.title}
                   <StarIcon className="h-4 w-4" />
