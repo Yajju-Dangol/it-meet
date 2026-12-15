@@ -24,7 +24,7 @@ function Faq() {
     <section id="faq" className="border-b border-white/10 py-24">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">05 — FAQ</p>
+          <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">06 — FAQ</p>
           <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Good to know.
           </h2>

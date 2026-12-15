@@ -18,7 +18,7 @@ function Sponsors() {
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">
-              04 — Sponsors
+              05 — Sponsors
             </p>
             <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Back the next wave of builders.

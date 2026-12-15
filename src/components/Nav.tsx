@@ -4,6 +4,7 @@ const links = [
   { label: 'About', href: '#about' },
   { label: 'Legacy', href: '#legacy' },
   { label: 'Events', href: '#events' },
+  { label: 'Mini-Game', href: '#minigame' },
   { label: 'Sponsors', href: '#sponsors' },
   { label: 'FAQ', href: '#faq' },
 ] as const
@@ -45,10 +46,10 @@ function Nav() {
         {/* Wrapper carries the responsive hide: GlassSurface's own CSS sets
             display on its root, which overrides Tailwind's `hidden`. */}
         <div className="hidden shrink-0 lg:block">
-        <GlassSurface width={432} {...bubble} refraction={false} className="nav-glass pointer-events-auto">
+        <GlassSurface width={600} {...bubble} refraction={false} className="nav-glass pointer-events-auto">
           <nav
             aria-label="Sections"
-            className="flex h-full items-center justify-center gap-7 px-7 font-mono text-[11px] tracking-[0.2em] text-white uppercase"
+            className="flex h-full items-center justify-center gap-5 px-6 font-mono text-[11px] tracking-[0.2em] text-white uppercase"
           >
             {links.map((link) => (
               <a key={link.href} href={link.href} className="transition hover:text-white">

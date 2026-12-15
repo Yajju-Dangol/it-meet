@@ -99,3 +99,71 @@ html.bright .nav-logo-dark {
 html.bright .nav-logo-bright {
   display: block;
 }
+
+/* Penguin Plunge: Obsidian-Mint range slider and bubble trail. */
+.pp-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgb(158 224 181 / 0.35), rgb(158 224 181 / 0.85));
+  outline: none;
+  cursor: pointer;
+}
+.pp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #9ee0b5;
+  border: 3px solid #0b0e0d;
+  box-shadow: 0 0 0 1px #9ee0b5, 0 0 12px rgb(158 224 181 / 0.6);
+}
+.pp-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #9ee0b5;
+  border: 3px solid #0b0e0d;
+  box-shadow: 0 0 0 1px #9ee0b5, 0 0 12px rgb(158 224 181 / 0.6);
+}
+.pp-range:focus-visible {
+  outline: 2px solid #9ee0b5;
+  outline-offset: 6px;
+}
+.pp-range:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+@keyframes pp-rise {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--pp-drift, 8px), -64px) scale(1.25);
+    opacity: 0;
+  }
+}
+.pp-bubble {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: rgb(158 224 181 / 0.28);
+  border: 1px solid rgb(158 224 181 / 0.85);
+  box-shadow: 0 0 8px rgb(158 224 181 / 0.55);
+  animation: pp-rise 1.1s ease-out infinite;
+}
+.pp-bubble:nth-child(3n) {
+  --pp-drift: -10px;
+}
+.pp-bubble:nth-child(3n + 1) {
+  --pp-drift: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-bubble {
+    animation: none;
+    opacity: 0;
+  }
+}
