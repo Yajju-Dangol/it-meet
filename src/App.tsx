@@ -9,7 +9,7 @@ import Faq from './sections/Faq'
 import Footer from './sections/Footer'
 import Hero from './sections/Hero'
 import Legacy from './sections/Legacy'
-import PenguinPlunge from './sections/PenguinPlunge'
+import PenguinSprint from './sections/PenguinSprint'
 import Register from './sections/Register'
 import Sponsors from './sections/Sponsors'
 
@@ -70,7 +70,7 @@ function App() {
           <About />
           <Legacy />
           <Events />
-          <PenguinPlunge />
+          <PenguinSprint />
           <Sponsors />
           <Faq />
           <Register />

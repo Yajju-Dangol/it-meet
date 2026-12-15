@@ -1,4 +1,4 @@
-export type DiveQuestion = {
+export type SprintQuestion = {
   id: number
   question: string
   answer: number
@@ -12,7 +12,7 @@ export type DiveQuestion = {
  * 12 verified everyday tech & digital trivia questions.
  * Each range is tuned so both tech and non-tech players can make a fair guess.
  */
-export const DIVE_QUESTIONS: DiveQuestion[] = [
+export const SPRINT_QUESTIONS: SprintQuestion[] = [
   {
     id: 1,
     question: 'How many bits are in 1 single byte?',

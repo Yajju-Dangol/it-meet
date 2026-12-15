@@ -60,6 +60,7 @@ export function VaporCountdown({
   targetDate,
   labels = DEFAULT_LABELS,
   className = '',
+  fontSize = 'clamp(3.75rem, 15vw, 12rem)',
 }: {
   /** countdown target — Date, ISO string, or epoch ms; defaults to 24h from mount */
   targetDate?: Date | string | number
@@ -67,6 +68,8 @@ export function VaporCountdown({
   labels?: readonly [string, string, string] | null
   /** extra classes merged onto the rendered root element */
   className?: string
+  /** font size for the digit groups; defaults to the hero-size clamp */
+  fontSize?: string
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -479,7 +482,7 @@ export function VaporCountdown({
       mo.disconnect()
       colorScheme.removeEventListener('change', onThemeChange)
     }
-  }, [targetKey])
+  }, [targetKey, fontSize])
 
   return (
     <div
@@ -489,7 +492,7 @@ export function VaporCountdown({
         gridTemplateColumns: 'repeat(3, auto)',
         columnGap: '0.45em',
         rowGap: '0.75rem',
-        fontSize: 'clamp(3.75rem, 15vw, 12rem)',
+        fontSize,
       }}
     >
       {/* real element: screen-reader truth; visible static under reduced motion */}

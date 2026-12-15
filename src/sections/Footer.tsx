@@ -34,8 +34,10 @@ function Footer() {
   return (
     <HalftoneWordmarkFooter
       wordmark="IT MEET"
-      label="IT Meet · KUCC"
-      meta="© 2026 · Dhulikhel, Kavre, Nepal"
+      label="Organized by KUCC"
+      meta="IT Meet · © 2026 · Dhulikhel, Kavre, Nepal"
+      brandImage="/animation-mascot.svg"
+      brandImageAlt="IT Meet ’26 penguin mascot"
       columns={[
         { title: 'Page', links: [...pages] },
         { title: 'Follow', links: [...socials] },

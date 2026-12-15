@@ -1,6 +1,6 @@
-import PenguinDiveGame from '../components/PenguinDiveGame'
+import PenguinSprintGame from '../components/PenguinSprintGame'
 
-function PenguinPlunge() {
+function PenguinSprint() {
   return (
     <section id="minigame" className="border-b border-white/10 py-24">
       <div className="mx-auto max-w-6xl px-6">
@@ -10,21 +10,21 @@ function PenguinPlunge() {
               04 — Mini-Game
             </p>
             <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              Play Penguin Plunge.
+              Play Penguin Sprint.
             </h2>
           </div>
           <p className="max-w-sm text-sm text-white/50">
-            Guess each tech number. The closer you are, the deeper the penguin dives. Five rounds,
-            one ocean.
+            Guess each tech number. The closer you are, the faster and farther the penguin sprints
+            across the ice. Five rounds, one tundra.
           </p>
         </div>
 
         <div className="mt-14">
-          <PenguinDiveGame />
+          <PenguinSprintGame />
         </div>
       </div>
     </section>
   )
 }
 
-export default PenguinPlunge
+export default PenguinSprint

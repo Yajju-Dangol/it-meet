@@ -13,7 +13,6 @@ type StickerId =
   | 'pink'
   | 'clash'
   | 'claude'
-  | 'mascot'
   | 'docker'
   | 'ku'
   | 'purpose'
@@ -38,7 +37,6 @@ const ART: { id: StickerId; src: string; rotate: number; finish?: 'gloss' | 'mat
   { id: 'pink', src: '/stickers/do-good-pink.png', rotate: -8 },
   { id: 'clash', src: '/clash-royale-sticker.webp', rotate: 6 },
   { id: 'claude', src: '/claude-sticker.webp', rotate: -6 },
-  { id: 'mascot', src: '/animation-mascot.svg', rotate: 4 },
   { id: 'docker', src: '/docker-sticker.webp', rotate: -5 },
   { id: 'ku', src: '/ku-sticker.webp', rotate: 5 },
   { id: 'purpose', src: '/stickers/give-a-purpose.png', rotate: -3, finish: 'holo' },
@@ -63,7 +61,6 @@ const sideAt = (width: number, size: number, y: number, dir: -1 | 1): Place => {
 const MOBILE: Layout = {
   stickers: {
     pink: { w: 103, x: -104, y: -208 },
-    mascot: { w: 58, x: 112, y: -204 },
     clash: { w: 55, x: -112, y: -134 },
     claude: { w: 77, x: 0, y: -134 },
     ku: { w: 67, x: 110, y: -130 },
@@ -84,14 +81,11 @@ const MOBILE: Layout = {
 const tablet = (width: number): Layout => {
   const CENTRE = 320
   const pinkW = Math.round(Math.min(195, width * 0.13))
-  const clashW = Math.round(Math.min(172, width * 0.115))
-  const mascotW = Math.round(clashW * 0.7)
   const sideW = (ref: number) =>
     Math.round(Math.min(ref, (width / 2 - TEXT_HALF) * 0.75, 131))
   return {
     stickers: {
       pink: { w: pinkW, x: -(pinkW / 2 + 40), y: 146 - pinkW / 2 - CENTRE },
-      mascot: { w: mascotW, x: mascotW / 2 + 40, y: 146 - mascotW / 2 - CENTRE },
       claude: sideAt(width, sideW(205), 221 - CENTRE, -1),
       clash: sideAt(width, sideW(118), 221 - CENTRE, 1),
       docker: sideAt(width, sideW(182), 387 - CENTRE, -1),
@@ -111,13 +105,10 @@ const tablet = (width: number): Layout => {
 const laptop = (width: number): Layout => {
   const CENTRE = 400
   const pinkW = Math.round(Math.min(195, width * 0.13))
-  const clashW = Math.round(Math.min(172, width * 0.115))
-  const mascotW = Math.round(clashW * 0.7)
   const sideW = (ref: number) => Math.round(Math.min(ref, (width / 2 - TEXT_HALF) * 0.75))
   return {
     stickers: {
       pink: { w: pinkW, x: -(pinkW / 2 + 40), y: 224 - pinkW / 2 - CENTRE },
-      mascot: { w: mascotW, x: mascotW / 2 + 40, y: 224 - mascotW / 2 - CENTRE },
       claude: sideAt(width, sideW(205), 300 - CENTRE, -1),
       clash: sideAt(width, sideW(118), 300 - CENTRE, 1),
       docker: sideAt(width, sideW(182), 500 - CENTRE, -1),
@@ -136,7 +127,6 @@ const laptop = (width: number): Layout => {
 const WIDE: Layout = {
   stickers: {
     pink: { w: 195, x: -175, y: -235 },
-    mascot: { w: 120, x: 175, y: -235 },
     claude: { w: 205, x: -428, y: -90 },
     clash: { w: 118, x: 428, y: -90 },
     docker: { w: 182, x: -428, y: 90 },
@@ -286,12 +276,39 @@ function Hero() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-6xl px-6">
-        <div className="mt-16 flex flex-col items-center pb-16 text-center">
-          <p className="font-mono text-lg tracking-[0.18em] text-white uppercase sm:text-2xl lg:text-3xl">
-            Countdown to IT Meet &rsquo;26
-          </p>
-          <div className="mt-3">
-            <VaporCountdown targetDate={EVENT_START} className="text-white" />
+        <div className="mt-14 grid items-stretch gap-5 pb-16 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
+          {/* Official mascot in an Obsidian-Mint bento card */}
+          <div className="relative flex items-center justify-center overflow-hidden rounded-3xl border border-[#232A28] bg-[#141918] p-5">
+            <div
+              className="pointer-events-none absolute inset-0"
+              aria-hidden="true"
+              style={{
+                background:
+                  'radial-gradient(70% 65% at 50% 56%, rgba(158,224,181,0.32) 0%, rgba(31,59,51,0.85) 48%, rgba(20,25,24,0) 78%)',
+              }}
+            />
+            <img
+              src="/animation-mascot.svg"
+              alt="IT Meet ’26 penguin mascot"
+              draggable={false}
+              className="relative h-52 w-auto max-w-none select-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)] sm:h-60"
+            />
+            <span className="absolute bottom-4 left-4 rounded-full border border-[#9EE0B5]/35 bg-[#0B0E0D]/70 px-3 py-1 font-mono text-[9px] tracking-[0.18em] text-[#9EE0B5] uppercase">
+              Official Mascot
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-[#232A28] bg-[#141918] px-6 py-10 text-center">
+            <p className="font-mono text-lg tracking-[0.18em] text-white uppercase sm:text-2xl lg:text-3xl">
+              Countdown to IT Meet &rsquo;26
+            </p>
+            <div className="mt-3">
+              <VaporCountdown
+                targetDate={EVENT_START}
+                className="text-white"
+                fontSize="clamp(2.5rem, 6.5vw, 6rem)"
+              />
+            </div>
           </div>
         </div>
       </div>

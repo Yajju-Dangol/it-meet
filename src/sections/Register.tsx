@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button, Input } from 'glisse'
+import PullingUpPass from '../components/PullingUpPass'
 
 function Register() {
   const [email, setEmail] = useState('')
@@ -51,6 +52,8 @@ function Register() {
         <p className="mt-3 font-mono text-[10px] tracking-[0.14em] text-white/30 uppercase">
           The form is a placeholder. Connect it to your mailing list.
         </p>
+
+        <PullingUpPass />
       </div>
     </section>
   )

@@ -41,6 +41,10 @@ export interface HalftoneWordmarkFooterProps {
   label?: string
   /** The muted line under it. */
   meta?: string
+  /** Optional official mascot shown in a badge beside the brand label. */
+  brandImage?: string
+  /** Alt text for the brand image. Empty means decorative. */
+  brandImageAlt?: string
   /** Link columns along the top. */
   columns?: FooterColumn[]
   /** Show the back-to-top link. It scrolls the window to 0. Defaults to true. */
@@ -169,8 +173,18 @@ const HWF_CSS = `
   gap: 24px; padding: clamp(22px, 3.4vw, 40px) clamp(20px, 3.4vw, 44px) 0;
   font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; line-height: 1.75;
 }
+.hwf-brand { display: flex; align-items: center; gap: 12px; }
+.hwf-brand-text { display: flex; flex-direction: column; }
 .hwf-brand strong { display: block; font-weight: 500; }
-.hwf-brand span { opacity: .45; }
+.hwf-brand-meta { opacity: .45; }
+.hwf-brand-badge {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 58px; height: 58px; padding: 6px; border-radius: 16px;
+  border: 1px solid #232A28;
+  background: radial-gradient(75% 75% at 50% 60%, #1F3B33 0%, #141918 74%);
+  box-shadow: 0 0 20px rgb(158 224 181 / 0.18);
+}
+.hwf-brand-badge img { display: block; width: auto; height: 100%; max-width: 100%; object-fit: contain; }
 .hwf-col h3 { margin: 0; font: inherit; opacity: .4; font-weight: 500; }
 .hwf-col ul { list-style: none; margin: 0; padding: 0; }
 .hwf-col a, .hwf-up {
@@ -213,6 +227,8 @@ export default function HalftoneWordmarkFooter({
   wordmark = 'halden',
   label = 'Halden Studio',
   meta = '©2026 · Oslo / Lisbon',
+  brandImage,
+  brandImageAlt = '',
   columns = DEFAULT_COLUMNS,
   backToTop = true,
   themeToggle = false,
@@ -537,8 +553,15 @@ export default function HalftoneWordmarkFooter({
       <span className="hwf-sr">{wordmark}</span>
       <div className="hwf-top">
         <div className="hwf-brand">
-          <strong>{label}</strong>
-          <span>{meta}</span>
+          {brandImage ? (
+            <span className="hwf-brand-badge">
+              <img src={brandImage} alt={brandImageAlt} />
+            </span>
+          ) : null}
+          <span className="hwf-brand-text">
+            <strong>{label}</strong>
+            <span className="hwf-brand-meta">{meta}</span>
+          </span>
         </div>
         {columns.map((col) => (
           <nav className="hwf-col" key={col.title} aria-label={col.title}>
