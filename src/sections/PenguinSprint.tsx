@@ -14,7 +14,7 @@ function PenguinSprint() {
             </h2>
           </div>
           <p className="max-w-sm text-sm text-white/50">
-            Guess each tech number. The closer you are, the faster and farther the penguin sprints
+            Name a valid tech answer. The more niche your pick, the farther the penguin sprints
             across the ice. Five rounds, one tundra.
           </p>
         </div>

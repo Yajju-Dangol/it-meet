@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { SPRINT_QUESTIONS, type SprintQuestion } from '../data/sprintQuestions'
+import {
+  SPRINT_PROMPTS,
+  matchSprintAnswer,
+  normalizeGuess,
+  type RarityId,
+  type SprintMatch,
+  type SprintPrompt,
+} from '../data/sprintQuestions'
 import { copyToClipboard } from '../lib/clipboard'
 
 const ROUNDS_PER_RUN = 5
-const MIN_DISTANCE = 25
-const MAX_DISTANCE = 1000
-const SONIC_BONUS = 250
-const MAX_RUN_DISTANCE = MAX_DISTANCE + SONIC_BONUS
+const MISS_DISTANCE = 50
+const MAX_FLAG_DISTANCE = 1000
+const MAX_RUN_DISTANCE = 1250
 const SPRINT_DURATION_BASE_MS = 850
 const SPRINT_DURATION_SPAN_MS = 950
 
@@ -14,7 +20,7 @@ const SPRINT_DURATION_SPAN_MS = 950
 const START_X = 64
 const PENGUIN_PAD = 44
 const TRACK_PX = 1180
-const PX_PER_M = TRACK_PX / MAX_DISTANCE
+const PX_PER_M = TRACK_PX / MAX_FLAG_DISTANCE
 const TRACK_H = 124
 const WORLD_W = START_X + PENGUIN_PAD + MAX_RUN_DISTANCE * PX_PER_M + 360
 
@@ -25,7 +31,7 @@ const RUN_BODY_X = 24
 const RUN_BODY_W = 331
 const RUN_FEET_GAP = 45
 
-const DISTANCE_FLAGS = [0, 250, 500, 750, 1000] as const
+const DISTANCE_FLAGS = [0, 250, 500, 750, 1000, 1250] as const
 
 const STARS = Array.from({ length: 30 }, (_, i) => ({
   left: (i * 53 + 11) % 100,
@@ -60,23 +66,69 @@ const FROST = Array.from({ length: 12 }, (_, i) => ({
   duration: 0.55 + ((i * 3) % 5) * 0.1,
 }))
 
-type RarityId = 'common' | 'rare' | 'super' | 'epic' | 'legendary' | 'mythic'
+type TierId = RarityId | 'miss'
 
 type RarityTier = {
-  id: RarityId
+  id: TierId
   label: string
   rank: number
   particleColor: string
+  /** Short explanation of why the answer landed in this tier. */
+  reason: string
+  /** Punchy headline shown in the result panel. */
+  headline: string
 }
 
 const RARITY_TIERS = {
-  common: { id: 'common', label: 'COMMON', rank: 0, particleColor: '#94a3b8' },
-  rare: { id: 'rare', label: 'RARE', rank: 1, particleColor: '#34d399' },
-  super: { id: 'super', label: 'SUPER RARE', rank: 2, particleColor: '#38bdf8' },
-  epic: { id: 'epic', label: 'EPIC', rank: 3, particleColor: '#a855f7' },
-  legendary: { id: 'legendary', label: 'LEGENDARY', rank: 4, particleColor: '#fbbf24' },
-  mythic: { id: 'mythic', label: 'MYTHIC BULLSEYE', rank: 5, particleColor: '#fde68a' },
-} as const satisfies Record<RarityId, RarityTier>
+  miss: {
+    id: 'miss',
+    label: 'NOT RECOGNIZED',
+    rank: 0,
+    particleColor: '#94a3b8',
+    reason: 'Not recognized. Try a valid answer next round.',
+    headline: 'Snow stumble!',
+  },
+  common: {
+    id: 'common',
+    label: 'COMMON',
+    rank: 1,
+    particleColor: '#cbd5e1',
+    reason: 'Classic mainstream answer — try going deeper next round!',
+    headline: 'Steady sprint!',
+  },
+  rare: {
+    id: 'rare',
+    label: 'RARE',
+    rank: 2,
+    particleColor: '#34d399',
+    reason: 'Solid pick! A little less obvious than the crowd.',
+    headline: 'Strong run!',
+  },
+  super: {
+    id: 'super',
+    label: 'SUPER RARE',
+    rank: 3,
+    particleColor: '#38bdf8',
+    reason: 'Niche pick! Most players never think of that one.',
+    headline: 'Niche sprint!',
+  },
+  epic: {
+    id: 'epic',
+    label: 'EPIC',
+    rank: 4,
+    particleColor: '#a855f7',
+    reason: 'Deep-cut tech pick!',
+    headline: 'Deep-cut dash!',
+  },
+  mythic: {
+    id: 'mythic',
+    label: 'MYTHIC',
+    rank: 5,
+    particleColor: '#fde68a',
+    reason: 'One in a Krillion! A legendary deep-cut answer.',
+    headline: 'One in a Krillion!',
+  },
+} as const satisfies Record<TierId, RarityTier>
 
 const RARITY_PARTICLES = Array.from({ length: 12 }, (_, i) => ({
   angle: (i * 360) / 12 + (i % 2 === 0 ? 6 : -8),
@@ -85,21 +137,42 @@ const RARITY_PARTICLES = Array.from({ length: 12 }, (_, i) => ({
   delay: (i % 4) * 35,
 }))
 
-function rarityFor(accuracy: number, exact: boolean): RarityTier {
-  if (exact) return RARITY_TIERS.mythic
-  if (accuracy >= 92) return RARITY_TIERS.legendary
-  if (accuracy >= 80) return RARITY_TIERS.epic
-  if (accuracy >= 65) return RARITY_TIERS.super
-  if (accuracy >= 45) return RARITY_TIERS.rare
-  return RARITY_TIERS.common
+function hashString(value: string): number {
+  let hash = 0
+  for (let i = 0; i < value.length; i++) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0
+  }
+  return hash
+}
+
+/**
+ * Krillion-style sprint bands:
+ * Common runs short, Rare goes solid, Super Rare / Epic go far, Mythic gets
+ * the full sprint plus a bonus burst.
+ */
+function distanceFor(tier: RarityId, seed: string): number {
+  const hash = hashString(seed)
+  switch (tier) {
+    case 'common':
+      return 200 + (hash % 7) * 25 // 200m–350m
+    case 'rare':
+      return 480 + (hash % 3) * 20 // 480m–520m (~500m)
+    case 'super':
+      return 750 + (hash % 3) * 15 // 750m–780m
+    case 'epic':
+      return 820 + (hash % 3) * 15 // 820m–850m
+    case 'mythic':
+      return 1000 + 25 + (hash % 5) * 25 // 1025m–1125m (full sprint + burst)
+  }
 }
 
 type SprintResult = {
-  question: SprintQuestion
-  guess: number
-  accuracy: number
+  prompt: SprintPrompt
+  guess: string
+  match: SprintMatch | null
+  matchedName: string | null
   distance: number
-  sonic: boolean
+  burst: boolean
   rarity: RarityTier
 }
 
@@ -108,52 +181,61 @@ type SprintRank = {
   blurb: string
 }
 
-function scoreSprint(question: SprintQuestion, rawGuess: number): SprintResult {
-  const guess = Math.min(question.max, Math.max(question.min, Math.round(rawGuess)))
-  const span = question.max - question.min
-  const error = Math.abs(guess - question.answer) / Math.max(span * 0.5, 1)
-  const accuracy = Math.min(100, Math.max(0, Math.round((1 - error) * 100)))
-  const sonic = guess === question.answer
-  const baseDistance = Math.max(MIN_DISTANCE, Math.round((accuracy / 100) * MAX_DISTANCE))
+function scoreSprint(prompt: SprintPrompt, rawGuess: string): SprintResult {
+  const guess = rawGuess.trim().replace(/\s+/g, ' ')
+  const match = matchSprintAnswer(prompt, guess)
+  if (!match) {
+    return {
+      prompt,
+      guess,
+      match: null,
+      matchedName: null,
+      distance: MISS_DISTANCE,
+      burst: false,
+      rarity: RARITY_TIERS.miss,
+    }
+  }
+  const distance = distanceFor(match.tier, normalizeGuess(match.answer.name))
   return {
-    question,
+    prompt,
     guess,
-    accuracy,
-    distance: baseDistance + (sonic ? SONIC_BONUS : 0),
-    sonic,
-    rarity: rarityFor(accuracy, sonic),
+    match,
+    matchedName: match.answer.name,
+    distance,
+    burst: match.tier === 'mythic',
+    rarity: RARITY_TIERS[match.tier],
   }
 }
 
 function rankForDistance(total: number): SprintRank {
-  if (total >= 4000) {
+  if (total >= 4500) {
     return {
       title: 'Arctic Speedster',
       blurb: 'You crossed the whole tundra at top speed. A true Arctic Speedster.',
     }
   }
-  if (total >= 2200) {
+  if (total >= 2800) {
     return {
       title: 'Blizzard Sprinter',
-      blurb: 'You flew past the frozen ridges. Strong running.',
+      blurb: 'You flew past the frozen ridges with deep-cut picks. Strong running.',
     }
   }
-  if (total >= 900) {
+  if (total >= 1200) {
     return {
       title: 'Glacier Jogger',
-      blurb: 'You found a steady pace across the ice. Keep pushing.',
+      blurb: 'You found a steady pace across the ice. Go deeper for a longer sprint.',
     }
   }
   return {
     title: 'Snow Stumbler',
-    blurb: 'You found your feet in the snow. One more run will go farther.',
+    blurb: 'You found your feet in the snow. Niche answers will carry you farther.',
   }
 }
 
 function pickQuestions(
   count: number = ROUNDS_PER_RUN,
-  pool: SprintQuestion[] = SPRINT_QUESTIONS,
-): SprintQuestion[] {
+  pool: SprintPrompt[] = SPRINT_PROMPTS,
+): SprintPrompt[] {
   const copy = [...pool]
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
@@ -176,12 +258,12 @@ function cameraFor(penguinWorldX: number, stageWidth: number): number {
 const formatNumber = (value: number) => value.toLocaleString('en-US')
 
 const shareTextFor = (totalDistance: number, rarityLabel: string) =>
-  `🐧 I sprinted ${formatNumber(totalDistance)}m and hit a ${rarityLabel} guess in IT MEET '26 Penguin Sprint!`
+  `🐧 I sprinted ${formatNumber(totalDistance)}m and reached ${rarityLabel} in IT MEET '26 Penguin Sprint!`
 
 const PRIMARY_BTN =
-  'inline-flex w-full items-center justify-center rounded-2xl border-[3px] border-white/90 bg-gradient-to-b from-[#bdf2cc] via-[#8fdfab] to-[#63c98a] px-5 py-3.5 text-[14px] font-black tracking-[0.06em] text-[#17472f] uppercase shadow-[0_4px_0_#3f9a67,0_9px_16px_rgba(23,58,85,0.22)] transition hover:brightness-[1.04] active:translate-y-[3px] active:shadow-[0_1px_0_#3f9a67] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b7bb0] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-y-0'
+  'inline-flex w-full items-center justify-center rounded-xl border border-[#9EE0B5] bg-[#9EE0B5] px-5 py-3.5 font-mono text-[13px] font-black tracking-[0.12em] text-[#0B0E0D] uppercase shadow-[0_4px_0_#3f7a55] transition hover:bg-[#b9edcb] active:translate-y-[3px] active:shadow-[0_1px_0_#3f7a55] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9EE0B5] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:translate-y-0'
 const SECONDARY_BTN =
-  'inline-flex w-full items-center justify-center rounded-2xl border-[3px] border-white/90 bg-gradient-to-b from-[#4f97cc] via-[#2f74aa] to-[#1f5b8c] px-5 py-3.5 text-[14px] font-black tracking-[0.06em] text-white uppercase shadow-[0_4px_0_#153f63,0_9px_16px_rgba(23,58,85,0.25)] transition hover:brightness-[1.06] active:translate-y-[3px] active:shadow-[0_1px_0_#153f63] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b7bb0]'
+  'inline-flex w-full items-center justify-center rounded-xl border border-[#9EE0B5]/45 bg-transparent px-5 py-3.5 font-mono text-[13px] font-black tracking-[0.12em] text-[#9EE0B5] uppercase transition hover:border-[#9EE0B5] hover:bg-[#9EE0B5]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9EE0B5]'
 
 /** Official running mascot: shows only the penguin body of the wide strip. */
 function RunningPenguin({ width }: { width: number }) {
@@ -236,7 +318,7 @@ function RarityBadge({
   rarity: RarityTier
   variant?: RarityVariant
 }) {
-  const burst = rarity.rank >= 2
+  const burst = rarity.rank >= 3
   return (
     <span className="ps-rarity-wrap" data-rarity={rarity.id}>
       {burst && <span className="ps-rarity-aura" aria-hidden="true" />}
@@ -328,12 +410,11 @@ function Snowflake({ className, style }: { className?: string; style?: CSSProper
 type Phase = 'idle' | 'running' | 'result' | 'summary'
 
 function PenguinSprintGame() {
-  const [questions, setQuestions] = useState<SprintQuestion[]>(() => pickQuestions())
+  const [questions, setQuestions] = useState<SprintPrompt[]>(() => pickQuestions())
   const [round, setRound] = useState(0)
   const [results, setResults] = useState<SprintResult[]>([])
   const [phase, setPhase] = useState<Phase>('idle')
   const [guessText, setGuessText] = useState('')
-  const [hasGuess, setHasGuess] = useState(false)
   const [penguinDistance, setPenguinDistance] = useState(0)
   const [copied, setCopied] = useState(false)
   const [stageWidth, setStageWidth] = useState(0)
@@ -363,56 +444,18 @@ function PenguinSprintGame() {
   const rank = rankForDistance(totalDistance)
   const bestRarity = results.reduce<RarityTier>(
     (best, result) => (result.rarity.rank > best.rank ? result.rarity : best),
-    RARITY_TIERS.common,
+    RARITY_TIERS.miss,
   )
   const shareText = shareTextFor(totalDistance, bestRarity.label)
   const penguinWorldX = worldXFor(penguinDistance)
   const cameraX = cameraFor(penguinWorldX, stageWidth)
   const runWidth = stageWidth > 0 && stageWidth < 420 ? 116 : 150
-
-  const clampGuess = (value: number, q: SprintQuestion) =>
-    Math.min(q.max, Math.max(q.min, Math.round(value)))
-
-  const onNumberChange = (raw: string) => {
-    setGuessText(raw)
-    if (raw.trim() === '') {
-      setHasGuess(false)
-      return
-    }
-    if (!question) return
-    const parsed = Number(raw)
-    if (Number.isFinite(parsed)) {
-      setHasGuess(true)
-    }
-  }
-
-  const onNumberBlur = () => {
-    if (!question) return
-    if (guessText.trim() === '') {
-      setGuessText('')
-      setHasGuess(false)
-      return
-    }
-    const parsed = Number(guessText)
-    if (!Number.isFinite(parsed)) {
-      setGuessText('')
-      setHasGuess(false)
-      return
-    }
-    const final = clampGuess(parsed, question)
-    setGuessText(String(final))
-    setHasGuess(true)
-  }
+  const canSubmit = guessText.trim().length > 0
 
   const handleSprint = () => {
-    if (phase !== 'idle' || !question || !hasGuess) return
-    const parsed = Number(guessText)
-    const safeGuess = Number.isFinite(parsed)
-      ? clampGuess(parsed, question)
-      : question.min
-    setGuessText(String(safeGuess))
-
-    const result = scoreSprint(question, safeGuess)
+    if (phase !== 'idle' || !question || !canSubmit) return
+    const result = scoreSprint(question, guessText)
+    setGuessText(result.guess)
     setPhase('running')
     setPenguinDistance(0)
 
@@ -454,7 +497,6 @@ function PenguinSprintGame() {
     }
     setRound(next)
     setGuessText('')
-    setHasGuess(false)
     setPenguinDistance(0)
     setPhase('idle')
   }
@@ -465,7 +507,6 @@ function PenguinSprintGame() {
     setResults([])
     setRound(0)
     setGuessText('')
-    setHasGuess(false)
     setPenguinDistance(0)
     setPhase('idle')
     setCopied(false)
@@ -479,14 +520,16 @@ function PenguinSprintGame() {
 
   const liveMessage =
     phase === 'result' && lastResult
-      ? `Rarity ${lastResult.rarity.label}. Actual answer ${lastResult.question.answer} ${lastResult.question.unit}. Your guess ${lastResult.guess}. Accuracy ${lastResult.accuracy} percent. Distance sprinted ${lastResult.distance} metres.`
+      ? lastResult.rarity.id === 'miss'
+        ? `Not recognized. Your answer ${lastResult.guess}. Hint: ${lastResult.prompt.hint}. Distance sprinted ${lastResult.distance} metres.`
+        : `${lastResult.rarity.label}. ${lastResult.rarity.reason} Matched ${lastResult.matchedName}. Distance sprinted ${lastResult.distance} metres.`
       : phase === 'summary'
-        ? `Run complete. Total distance ${totalDistance} metres. Highest rarity ${bestRarity.label}. Rank ${rank.title}.`
+        ? `Run complete. Total distance ${totalDistance} metres. Best rarity ${bestRarity.label}. Rank ${rank.title}.`
         : ''
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-b from-[#2f76a8] to-[#1d5280] p-[6px] shadow-[0_22px_50px_rgba(4,30,52,0.45)] sm:rounded-[34px] sm:p-2">
-      <div className="overflow-hidden rounded-[20px] border-[3px] border-white/85 sm:rounded-[26px]">
+    <div className="relative overflow-hidden rounded-[28px] border border-[#232A28] bg-[#0B0E0D] p-[6px] shadow-[0_22px_50px_rgba(0,0,0,0.55)] sm:rounded-[34px] sm:p-2">
+      <div className="overflow-hidden rounded-[20px] border border-[#232A28] sm:rounded-[26px]">
         <div className="grid lg:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)]">
           {/* ── Icy tundra stage ─────────────────────────────────────── */}
           <div
@@ -650,7 +693,7 @@ function PenguinSprintGame() {
                 <div className="ps-snow-lip absolute inset-x-0 top-0 h-[36px]" />
               </div>
 
-              {/* Distance flags at 0m, 250m, 500m, 750m, 1000m */}
+              {/* Distance flags at 0m, 250m, 500m, 750m, 1000m, 1250m */}
               {DISTANCE_FLAGS.map((meters) => (
                 <div
                   key={meters}
@@ -760,30 +803,30 @@ function PenguinSprintGame() {
             </div>
 
             {/* Live distance HUD */}
-            <div className="pointer-events-none absolute top-3 left-3 z-30 flex items-center gap-2.5 rounded-2xl border-2 border-[#1c4f78] bg-gradient-to-b from-[#f6fcff] via-[#d3ebf8] to-[#9fd4ef] px-3.5 py-2 shadow-[0_4px_0_#1c4f78,0_9px_16px_rgba(10,50,80,0.25)] sm:top-4 sm:left-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white/90 bg-gradient-to-b from-[#6ab5de] to-[#2b7bb0] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="pointer-events-none absolute top-3 left-3 z-30 flex items-center gap-2.5 rounded-2xl border border-[#9EE0B5]/35 bg-[#0B0E0D]/85 px-3.5 py-2 shadow-[0_8px_20px_rgba(0,0,0,0.35)] backdrop-blur-sm sm:top-4 sm:left-4">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#232A28] bg-[#141918]">
                 <SneakerIcon />
               </span>
               <div className="leading-tight">
-                <p className="text-[10px] font-black tracking-[0.1em] text-[#173a55] uppercase">
+                <p className="font-mono text-[10px] font-black tracking-[0.14em] text-[#9EE0B5] uppercase">
                   Distance
                 </p>
-                <p className="text-[20px] font-black tracking-tight text-[#123a5c]">
+                <p className="text-[20px] font-black tracking-tight text-white">
                   {formatNumber(Math.round(penguinDistance))}m
                 </p>
               </div>
             </div>
           </div>
 
-          {/* ── Frosted control panel ─────────────────────────────────── */}
-          <div className="flex flex-col border-t-[4px] border-white/85 bg-gradient-to-b from-[#f4fbff] via-[#e0f3fd] to-[#c8e9f9] p-5 shadow-[inset_0_0_0_1px_rgba(140,198,230,0.5)] sm:p-7 lg:border-t-0 lg:border-l-[4px] lg:p-6 xl:p-7">
+          {/* ── Obsidian control panel ────────────────────────────────── */}
+          <div className="flex flex-col border-t border-[#232A28] bg-[#141918] p-5 text-white sm:p-7 lg:border-t-0 lg:border-l lg:p-6 xl:p-7">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[12px] font-black tracking-[0.08em] text-[#173a55] uppercase sm:text-[13px]">
+              <span className="font-mono text-[11px] font-black tracking-[0.16em] text-[#9EE0B5] uppercase sm:text-[12px]">
                 {phase === 'summary'
                   ? 'Run complete'
                   : `Round ${Math.min(round + 1, questions.length)} / ${questions.length}`}
               </span>
-              <span className="text-[12px] font-black tracking-[0.06em] text-[#173a55] uppercase sm:text-[13px]">
+              <span className="font-mono text-[11px] font-black tracking-[0.12em] text-white/60 uppercase sm:text-[12px]">
                 Total {formatNumber(totalDistance)}m
               </span>
             </div>
@@ -794,12 +837,12 @@ function PenguinSprintGame() {
                 return (
                   <span key={index} className="relative h-2.5 flex-1">
                     <span
-                      className={`block h-full w-full rounded-full border-2 transition-colors ${
+                      className={`block h-full w-full rounded-full border transition-colors ${
                         done
-                          ? 'border-[#3f9a67] bg-gradient-to-b from-[#c4f4d0] to-[#79d79d] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
+                          ? 'border-[#9EE0B5] bg-gradient-to-b from-[#c7f2d5] to-[#9EE0B5]'
                           : active
-                            ? 'border-[#4f96c4] bg-white'
-                            : 'border-[#8cc6e6] bg-[#b3dbf0]'
+                            ? 'border-[#9EE0B5]/70 bg-[#9EE0B5]/20'
+                            : 'border-[#232A28] bg-white/5'
                       }`}
                     />
                     {phase === 'summary' && index === questions.length - 1 && (
@@ -810,48 +853,49 @@ function PenguinSprintGame() {
               })}
             </div>
 
-            {/* Guess controls */}
+            {/* Answer controls */}
             {question && (phase === 'idle' || phase === 'running') && (
               <div className="mt-5 flex flex-1 flex-col sm:mt-6">
-                <p className="text-[11px] font-black tracking-[0.12em] text-[#3c6d8f] uppercase">
-                  Guess the number
+                <p className="font-mono text-[11px] font-black tracking-[0.16em] text-[#9EE0B5] uppercase">
+                  {question.category}
                 </p>
-                <h3 className="mt-1.5 text-[19px] leading-snug font-black text-[#123a5c] sm:text-[21px]">
-                  {question.question}
+                <h3 className="mt-1.5 text-[19px] leading-snug font-black text-white sm:text-[21px]">
+                  {question.prompt}
                 </h3>
-                <p className="mt-1.5 text-[12px] font-bold text-[#3c6d8f]">
-                  Pick a number between {question.min} and {question.max}.
+                <p className="mt-3 rounded-xl border border-[#9EE0B5]/30 bg-[#9EE0B5]/10 px-3.5 py-2.5 text-[12px] leading-relaxed font-bold text-[#c8efd5]">
+                  Any valid answer scores — the more niche your answer, the farther your penguin
+                  sprints!
                 </p>
 
                 <div className="mt-5">
                   <label
-                    htmlFor="ps-number"
-                    className="text-[11px] font-black tracking-[0.12em] text-[#3c6d8f] uppercase"
+                    htmlFor="ps-answer"
+                    className="font-mono text-[11px] font-black tracking-[0.16em] text-white/55 uppercase"
                   >
-                    Enter your guess
+                    Your answer
                   </label>
-                  <div className="mt-2 flex items-center gap-2 rounded-xl border-2 border-[#8cc6e6] bg-white px-4 py-2.5 shadow-[inset_0_2px_4px_rgba(60,130,175,0.15)] transition focus-within:border-[#2b7bb0]">
+                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-[#232A28] bg-[#0B0E0D] px-4 py-3 transition focus-within:border-[#9EE0B5] focus-within:shadow-[0_0_0_3px_rgba(158,224,181,0.16)]">
                     <input
                       ref={inputRef}
-                      id="ps-number"
-                      type="number"
-                      inputMode="numeric"
-                      min={question.min}
-                      max={question.max}
-                      step={1}
+                      id="ps-answer"
+                      type="text"
                       value={guessText}
                       disabled={phase === 'running'}
-                      placeholder="Your answer"
-                      onChange={(event) => onNumberChange(event.target.value)}
-                      onBlur={onNumberBlur}
+                      placeholder="Type your answer…"
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      maxLength={48}
+                      onChange={(event) => setGuessText(event.target.value)}
                       onKeyDown={(event) => {
-                        if (event.key === 'Enter') handleSprint()
+                        if (event.key === 'Enter') {
+                          event.preventDefault()
+                          handleSprint()
+                        }
                       }}
-                      className="w-full bg-transparent text-lg font-black text-[#123a5c] outline-none placeholder:font-bold placeholder:tracking-normal placeholder:text-[#9bbfd6] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      className="w-full bg-transparent text-lg font-black text-white outline-none placeholder:font-bold placeholder:tracking-normal placeholder:text-white/30"
                     />
-                    <span className="shrink-0 text-[11px] font-black tracking-[0.1em] text-[#4f7f9f] uppercase">
-                      {question.unit}
-                    </span>
                   </div>
                 </div>
 
@@ -859,14 +903,14 @@ function PenguinSprintGame() {
                   <button
                     type="button"
                     onClick={handleSprint}
-                    disabled={phase === 'running' || !hasGuess}
+                    disabled={phase === 'running' || !canSubmit}
                     className={`${PRIMARY_BTN} ${phase === 'running' ? 'cursor-wait' : ''}`}
                   >
                     {phase === 'running' ? 'Sprinting…' : 'SPRINT!'}
                   </button>
                   {phase === 'idle' && (
-                    <p className="mt-3 text-center text-[10px] font-black tracking-[0.1em] text-[#5f8ba8] uppercase">
-                      Type a number and press Enter to sprint
+                    <p className="mt-3 text-center font-mono text-[10px] font-black tracking-[0.14em] text-white/40 uppercase">
+                      Type an answer and press Enter to sprint
                     </p>
                   )}
                 </div>
@@ -877,78 +921,77 @@ function PenguinSprintGame() {
             {phase === 'result' && lastResult && (
               <div className="mt-5 flex flex-1 flex-col sm:mt-6">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-[20px] font-black text-[#123a5c] sm:text-[22px]">
-                    {lastResult.sonic
-                      ? 'Sonic Dash!'
-                      : lastResult.accuracy >= 80
-                        ? 'Blazing sprint!'
-                        : lastResult.accuracy >= 45
-                          ? 'Strong run!'
-                          : 'Snow stumble!'}
+                  <h3 className="text-[20px] font-black text-white sm:text-[22px]">
+                    {lastResult.rarity.headline}
                   </h3>
-                  {lastResult.sonic && (
-                    <span className="rounded-full border-2 border-[#3f9a67] bg-[#c9f4d5] px-2.5 py-0.5 text-[10px] font-black tracking-[0.08em] text-[#1f6b45] uppercase">
-                      +250m Sonic bonus
+                  {lastResult.burst && (
+                    <span className="rounded-full border border-[#9EE0B5]/50 bg-[#9EE0B5]/10 px-2.5 py-0.5 font-mono text-[10px] font-black tracking-[0.1em] text-[#9EE0B5] uppercase">
+                      +Burst bonus
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-[12px] font-bold text-[#3c6d8f]">
-                  {lastResult.question.question}
+                <p className="mt-1 text-[12px] font-bold text-white/55">
+                  {lastResult.prompt.prompt}
                 </p>
 
-                <div className="mt-3.5 flex items-center justify-center rounded-2xl border-2 border-[#9ed3ee] bg-white/85 px-3 py-3 shadow-[inset_0_1px_0_#fff]">
-                  <RarityBadge key={`card-rarity-${round}`} rarity={lastResult.rarity} variant="card" />
+                <div className="mt-3.5 flex flex-col items-center gap-2 rounded-2xl border border-[#232A28] bg-[#0B0E0D] px-3 py-3.5">
+                  <RarityBadge
+                    key={`card-rarity-${round}`}
+                    rarity={lastResult.rarity}
+                    variant="card"
+                  />
+                  <p className="px-1 text-center text-[12px] leading-snug font-bold text-white/65">
+                    {lastResult.rarity.id === 'miss'
+                      ? `Hint: try “${lastResult.prompt.hint}”.`
+                      : lastResult.rarity.reason}
+                  </p>
                 </div>
 
                 <dl className="mt-3.5 grid grid-cols-2 gap-2.5">
-                  <div className="rounded-2xl border-2 border-[#9ed3ee] bg-white/85 p-3.5 shadow-[inset_0_1px_0_#fff]">
-                    <dt className="text-[10px] font-black tracking-[0.1em] text-[#4f7f9f] uppercase">
-                      Actual Answer
+                  <div className="rounded-2xl border border-[#232A28] bg-[#0B0E0D] p-3.5">
+                    <dt className="font-mono text-[10px] font-black tracking-[0.14em] text-white/45 uppercase">
+                      Your Answer
                     </dt>
-                    <dd className="mt-1 text-[22px] font-black text-[#123a5c]">
-                      {lastResult.question.answer}
-                      <span className="ml-1.5 text-[10px] font-black tracking-[0.1em] text-[#4f7f9f] uppercase">
-                        {lastResult.question.unit}
-                      </span>
+                    <dd
+                      className="mt-1 truncate text-[17px] font-black text-white"
+                      title={lastResult.guess}
+                    >
+                      {lastResult.guess || '—'}
                     </dd>
                   </div>
-                  <div className="rounded-2xl border-2 border-[#9ed3ee] bg-white/85 p-3.5 shadow-[inset_0_1px_0_#fff]">
-                    <dt className="text-[10px] font-black tracking-[0.1em] text-[#4f7f9f] uppercase">
-                      Your Guess
+                  <div className="rounded-2xl border border-[#232A28] bg-[#0B0E0D] p-3.5">
+                    <dt className="font-mono text-[10px] font-black tracking-[0.14em] text-white/45 uppercase">
+                      {lastResult.matchedName ? 'Matched As' : 'Result'}
                     </dt>
-                    <dd className="mt-1 text-[22px] font-black text-[#123a5c]">
-                      {lastResult.guess}
-                      <span className="ml-1.5 text-[10px] font-black tracking-[0.1em] text-[#4f7f9f] uppercase">
-                        {lastResult.question.unit}
-                      </span>
+                    <dd
+                      className={`mt-1 truncate text-[17px] font-black ${
+                        lastResult.matchedName ? 'text-[#9EE0B5]' : 'text-white/50'
+                      }`}
+                      title={lastResult.matchedName ?? 'Not recognized'}
+                    >
+                      {lastResult.matchedName ?? 'Not recognized'}
                     </dd>
                   </div>
-                  <div className="rounded-2xl border-2 border-[#9ed3ee] bg-white/85 p-3.5 shadow-[inset_0_1px_0_#fff]">
-                    <dt className="text-[10px] font-black tracking-[0.1em] text-[#4f7f9f] uppercase">
-                      Accuracy
-                    </dt>
-                    <dd className="mt-1 text-[22px] font-black text-[#123a5c]">
-                      {lastResult.accuracy}%
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl border-2 border-[#3f9a67] bg-gradient-to-b from-[#e3fbeb] to-[#c4f4d0] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
-                    <dt className="text-[10px] font-black tracking-[0.1em] text-[#1f6b45] uppercase">
+                  <div className="col-span-2 rounded-2xl border border-[#9EE0B5]/45 bg-[#9EE0B5]/10 p-3.5">
+                    <dt className="font-mono text-[10px] font-black tracking-[0.14em] text-[#9EE0B5] uppercase">
                       Distance Earned
                     </dt>
-                    <dd className="mt-1 text-[22px] font-black text-[#1f6b45]">
+                    <dd className="mt-1 text-[24px] font-black text-[#9EE0B5]">
                       +{formatNumber(lastResult.distance)}m
+                      {lastResult.burst && (
+                        <span className="ml-2 font-mono text-[10px] font-black tracking-[0.1em] text-[#c8efd5] uppercase">
+                          full sprint + bonus burst
+                        </span>
+                      )}
                     </dd>
                   </div>
                 </dl>
 
-                <div className="mt-3.5 rounded-2xl border-2 border-[#9ed3ee] bg-white/70 p-3.5">
-                  <p className="text-[10px] font-black tracking-[0.1em] text-[#2b7bb0] uppercase">
-                    Did You Know?
+                {lastResult.match?.typo && (
+                  <p className="mt-3 text-[11px] font-bold text-white/45">
+                    Close spelling matched to {lastResult.matchedName}. You are good to go.
                   </p>
-                  <p className="mt-1.5 text-[13px] leading-relaxed font-bold text-[#28506e]">
-                    {lastResult.question.funFact}
-                  </p>
-                </div>
+                )}
 
                 <div className="mt-auto pt-6">
                   <button type="button" onClick={nextRound} className={PRIMARY_BTN}>
@@ -961,35 +1004,37 @@ function PenguinSprintGame() {
             {/* Run summary */}
             {phase === 'summary' && (
               <div className="mt-5 flex flex-1 flex-col sm:mt-6">
-                <p className="text-[12px] font-black tracking-[0.1em] text-[#173a55] uppercase">
-                  Final Distance
+                <p className="font-mono text-[11px] font-black tracking-[0.16em] text-[#9EE0B5] uppercase">
+                  Total Distance Sprinted
                 </p>
                 <p className="ps-big-number mt-1 leading-none whitespace-nowrap">
-                  <span className="text-[56px] sm:text-[64px]">
-                    {formatNumber(totalDistance)}
-                  </span>
+                  <span className="text-[56px] sm:text-[64px]">{formatNumber(totalDistance)}</span>
                   <span className="ml-1 text-[30px] sm:text-[34px]">m</span>
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-black tracking-[0.1em] text-[#3c6d8f] uppercase">
-                    Highest Rarity
+                  <span className="font-mono text-[10px] font-black tracking-[0.14em] text-white/50 uppercase">
+                    Best Rarity
                   </span>
-                  <RarityBadge key={`best-rarity-${bestRarity.id}`} rarity={bestRarity} variant="summary" />
+                  <RarityBadge
+                    key={`best-rarity-${bestRarity.id}`}
+                    rarity={bestRarity}
+                    variant="summary"
+                  />
                 </div>
-                <p className="mt-3 inline-flex w-fit items-center gap-2 rounded-xl border-2 border-[#7fbde0] bg-gradient-to-b from-white to-[#d3eefb] px-3 py-1.5 text-[12px] font-black tracking-[0.05em] text-[#173a55] uppercase shadow-[inset_0_1px_0_#fff,0_2px_0_rgba(127,189,224,0.5)]">
+                <p className="mt-3 inline-flex w-fit items-center gap-2 rounded-xl border border-[#9EE0B5]/35 bg-[#0B0E0D] px-3 py-1.5 font-mono text-[11px] font-black tracking-[0.08em] text-[#9EE0B5] uppercase">
                   <StarIcon className="h-4 w-4" />
                   {rank.title}
                   <StarIcon className="h-4 w-4" />
                 </p>
-                <p className="mt-3.5 text-[14px] leading-snug font-bold text-[#173a55] sm:text-[15px]">
+                <p className="mt-3.5 text-[14px] leading-snug font-bold text-white/70 sm:text-[15px]">
                   {rank.blurb}
                 </p>
 
-                <div className="mt-4 rounded-2xl border-2 border-[#9ed3ee] bg-white/85 p-3.5 shadow-[inset_0_2px_4px_rgba(60,130,175,0.12)] sm:p-4">
-                  <p className="text-[11px] font-black tracking-[0.1em] text-[#3c6d8f] uppercase">
+                <div className="mt-4 rounded-2xl border border-[#232A28] bg-[#0B0E0D] p-3.5 sm:p-4">
+                  <p className="font-mono text-[10px] font-black tracking-[0.14em] text-white/45 uppercase">
                     Your share text
                   </p>
-                  <p className="mt-1.5 text-[13px] leading-snug font-bold text-[#173a55] sm:text-[14px]">
+                  <p className="mt-1.5 text-[13px] leading-snug font-bold text-white/80 sm:text-[14px]">
                     {shareText}
                   </p>
                 </div>

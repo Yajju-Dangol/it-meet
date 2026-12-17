@@ -159,12 +159,13 @@ html.bright .nav-logo-bright {
     0 3px 0 #6b21a8,
     0 0 16px rgb(168 85 247 / 0.6);
 }
-.ps-rarity[data-rarity='legendary'] {
-  background-image: linear-gradient(180deg, #fde68a, #fbbf24);
-  color: #451a03;
+.ps-rarity[data-rarity='miss'] {
+  background-image: linear-gradient(180deg, #3a2a2d, #1f1719);
+  border-color: rgb(255 180 180 / 0.45);
+  color: #ffc2c2;
   box-shadow:
-    0 3px 0 #b7791f,
-    0 0 18px rgb(251 191 36 / 0.75);
+    0 3px 0 #12090a,
+    0 6px 12px rgb(0 0 0 / 0.35);
 }
 .ps-rarity[data-rarity='mythic'] {
   background-image: linear-gradient(
@@ -213,11 +214,6 @@ html.bright .nav-logo-bright {
 .ps-rarity-wrap[data-rarity='epic'] .ps-rarity-aura {
   background: radial-gradient(60% 80% at 50% 50%, rgb(216 180 254 / 0.5), transparent 70%);
   box-shadow: 0 0 18px 5px rgb(192 132 252 / 0.6);
-}
-.ps-rarity-wrap[data-rarity='legendary'] .ps-rarity-aura {
-  background: radial-gradient(60% 80% at 50% 50%, rgb(253 230 138 / 0.6), transparent 70%);
-  box-shadow: 0 0 20px 5px rgb(251 191 36 / 0.7);
-  animation: ps-aura-pulse 1.5s ease-in-out 420ms infinite;
 }
 .ps-rarity-wrap[data-rarity='mythic'] .ps-rarity-aura {
   background: radial-gradient(60% 80% at 50% 50%, rgb(255 255 255 / 0.65), transparent 72%);
@@ -379,12 +375,12 @@ html.bright .nav-logo-bright {
 
 /* Huge outlined total distance number on the summary panel. */
 .ps-big-number {
-  color: #f2fbff;
-  -webkit-text-stroke: 4px #1c4f78;
+  color: #9ee0b5;
+  -webkit-text-stroke: 3px #0b0e0d;
   paint-order: stroke fill;
   text-shadow:
-    0 5px 0 #1c4f78,
-    0 11px 16px rgb(23 58 85 / 0.28);
+    0 5px 0 #1f3b33,
+    0 0 26px rgb(158 224 181 / 0.35);
 }
 @media (max-width: 640px) {
   .ps-big-number {
