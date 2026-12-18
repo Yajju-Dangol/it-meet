@@ -1,4 +1,6 @@
-import GlassSurface from './GlassSurface'
+import { useEffect, useRef, useState } from 'react'
+import { NAV_GLASS, useLiquidGlass } from '../lib/liquid-glass'
+import { scrollToTarget } from '../lib/smooth-scroll'
 
 const links = [
   { label: 'About', href: '#about' },
@@ -8,74 +10,125 @@ const links = [
   { label: 'FAQ', href: '#faq' },
 ] as const
 
-/** Shared glass settings for the floating navbar bubbles. */
-const bubble = {
-  height: 52,
-  borderRadius: 999,
-  backgroundOpacity: 0.08,
-  saturation: 1.4,
-  distortionScale: -140,
-} as const
-
+/**
+ * Floating liquid-glass navbar: logo pill on the left, one centred links pill
+ * with a refractive shell and pointer glow, and the Register pill on the right.
+ */
 function Nav() {
-  return (
-    <header className="pointer-events-none fixed inset-x-0 top-4 z-50 sm:top-5">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
-        {/* Bubble 1: logo */}
-        <GlassSurface width="auto" {...bubble} refraction={false} className="nav-glass pointer-events-auto shrink-0">
-          <a
-            href="#top"
-            aria-label="IT Meet 2026 home"
-            className="flex h-full items-center justify-center px-4 sm:px-6"
-          >
-            <img
-              src="/it-meet-dark.svg"
-              alt="IT Meet ’26"
-              className="nav-logo-dark h-8 w-auto sm:h-9"
-            />
-            <img
-              src="/it-meet-bright.svg"
-              alt=""
-              aria-hidden="true"
-              className="nav-logo-bright h-8 w-auto sm:h-9"
-            />
-          </a>
-        </GlassSurface>
+  const logoRef = useRef<HTMLAnchorElement>(null)
+  const shellRef = useRef<HTMLDivElement>(null)
+  const registerRef = useRef<HTMLAnchorElement>(null)
+  const innerRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState<number | null>(null)
 
-        {/* Wrapper carries the responsive hide: GlassSurface's own CSS sets
-            display on its root, which overrides Tailwind's `hidden`. */}
-        <div className="hidden shrink-0 lg:block">
-        <GlassSurface width={432} {...bubble} refraction={false} className="nav-glass pointer-events-auto">
-          <nav
-            aria-label="Sections"
-            className="flex h-full items-center justify-center gap-7 px-7 font-mono text-[11px] tracking-[0.2em] text-white uppercase"
+  // Every pill refracts its backdrop.
+  useLiquidGlass(logoRef, NAV_GLASS, true)
+  useLiquidGlass(shellRef, NAV_GLASS, true)
+  useLiquidGlass(registerRef, NAV_GLASS, true)
+
+  // Scroll spy: highlight the link for the section crossing the upper page.
+  useEffect(() => {
+    let frame = 0
+    const ids = links.map((l) => l.href.slice(1))
+    const measure = () => {
+      frame = 0
+      const line = window.innerHeight * 0.42
+      let current: number | null = null
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id)
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        if (r.top <= line && r.bottom > line) current = i
+      })
+      setActive(current)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure)
+    }
+    schedule()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [])
+
+  const setGlow = (clientX: number, clientY: number, alpha: number) => {
+    const inner = innerRef.current
+    if (!inner) return
+    const nr = inner.getBoundingClientRect()
+    inner.style.setProperty('--gx', `${clientX - nr.left + inner.scrollLeft}px`)
+    inner.style.setProperty('--gy', `${clientY - nr.top}px`)
+    inner.style.setProperty('--ga', String(alpha))
+  }
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    setGlow(e.clientX, e.clientY, 0.22)
+  }
+
+  const onPointerLeave = () => {
+    innerRef.current?.style.setProperty('--ga', '0')
+  }
+
+  const onItemClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault()
+    scrollToTarget(href)
+  }
+
+  return (
+    <header className="site-nav-bar">
+      <div className="site-nav-row">
+        {/* Logo pill */}
+        <a
+          ref={logoRef}
+          href="#top"
+          aria-label="IT Meet 2026 home"
+          className="site-nav-pill site-nav-logo pointer-events-auto"
+          onClick={(e) => {
+            e.preventDefault()
+            scrollToTarget('#top')
+          }}
+        >
+          <img src="/it-meet-white.svg" alt="IT Meet ’26" className="site-nav-logo-img" />
+        </a>
+
+        {/* Links pill: hidden below desktop, like the original bar */}
+        <div ref={shellRef} className="site-nav site-nav-links pointer-events-auto hidden lg:block">
+          <div
+            ref={innerRef}
+            className="site-nav-inner"
+            onPointerMove={onPointerMove}
+            onPointerLeave={onPointerLeave}
           >
-            {links.map((link) => (
-              <a key={link.href} href={link.href} className="transition hover:text-white">
+            <div className="site-nav-glow" aria-hidden="true" />
+            {links.map((link, i) => (
+              <a
+                key={link.href}
+                href={link.href}
+                data-active={active === i ? 'true' : undefined}
+                className="site-nav-item"
+                onClick={(e) => onItemClick(e, link.href)}
+              >
                 {link.label}
               </a>
             ))}
-          </nav>
-        </GlassSurface>
+          </div>
         </div>
 
-        {/* Bubble 3: Register, as its own glass bubble + button */}        <GlassSurface
-          width="auto"
-          height={52}
-          borderRadius={999}
-          backgroundOpacity={0.18}
-          saturation={1.6}
-          distortionScale={-120}
-          refraction={false}
-          className="nav-glass nav-glass-register pointer-events-auto shrink-0"
+        {/* Register pill */}
+        <a
+          ref={registerRef}
+          href="#register"
+          className="site-nav-pill site-nav-register pointer-events-auto"
+          onClick={(e) => {
+            e.preventDefault()
+            scrollToTarget('#register')
+          }}
         >
-          <a
-            href="#register"
-            className="flex h-full items-center justify-center px-4 text-sm font-semibold whitespace-nowrap text-white transition hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:px-6"
-          >
-            Register
-          </a>
-        </GlassSurface>
+          Register
+        </a>
       </div>
     </header>
   )

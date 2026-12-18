@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import './StickerPeel.css';
 
-const GRID = 96;
+const GRID = 64;
 const PAD = 0.18;
 const MAX_TEXTURE = 1024;
 const MASK_SIZE = 96;
@@ -353,7 +353,7 @@ const StickerPeel = ({
     const gl = canvas?.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: true,
-      antialias: true,
+      antialias: false,
       depth: true,
       stencil: false
     });
@@ -970,6 +970,10 @@ const StickerPeel = ({
       state.pointer.inside = false;
       wake();
     };
+    const onParentLeave = () => {
+      state.pointer.inside = false;
+      wake();
+    };
 
     const onVisibility = () => {
       last = 0;
@@ -989,7 +993,9 @@ const StickerPeel = ({
       }
     });
     intersection.observe(parent);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    // follow the pointer only inside the hero stage, not the whole window
+    parent.addEventListener('pointermove', onPointerMove, { passive: true });
+    parent.addEventListener('pointerleave', onParentLeave);
     document.documentElement.addEventListener('pointerleave', onLeaveWindow);
     document.addEventListener('visibilitychange', onVisibility);
     hit.addEventListener('pointermove', onHitMove);
@@ -1011,7 +1017,8 @@ const StickerPeel = ({
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
-      window.removeEventListener('pointermove', onPointerMove);
+      parent.removeEventListener('pointermove', onPointerMove);
+      parent.removeEventListener('pointerleave', onParentLeave);
       document.documentElement.removeEventListener('pointerleave', onLeaveWindow);
       document.removeEventListener('visibilitychange', onVisibility);
       hit.removeEventListener('pointermove', onHitMove);

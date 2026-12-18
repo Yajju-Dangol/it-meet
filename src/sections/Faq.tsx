@@ -21,16 +21,15 @@ const faqs = [
 
 function Faq() {
   return (
-    <section id="faq" className="border-b border-white/10 py-24">
+    <section id="faq" className="border-b border-white/10 py-24 [content-visibility:auto] [contain-intrinsic-size:auto_620px]">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">05 — FAQ</p>
           <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Good to know.
           </h2>
-          <p className="mt-4 text-sm text-white/50">
+          <p className="mt-4 text-sm text-[#0A2540]">
             Still stuck? Mail us at{' '}
-            <a href="mailto:itmeet@ku.edu.np" className="text-mint hover:text-white">
+            <a href="mailto:itmeet@ku.edu.np" className="text-[#0A2540] hover:text-white">
               itmeet@ku.edu.np
             </a>
             .
@@ -41,13 +40,13 @@ function Faq() {
           <div className="divide-y divide-white/10">
             {faqs.map((item) => (
             <details key={item.q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-base font-medium text-white">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-base font-medium text-[#0A2540]">
                 {item.q}
-                <span className="text-xl leading-none text-mint transition group-open:rotate-45">
+                <span className="text-xl leading-none text-[#0A2540] transition group-open:rotate-45">
                   +
                 </span>
               </summary>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/55">{item.a}</p>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#0A2540]">{item.a}</p>
             </details>
             ))}
           </div>

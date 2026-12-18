@@ -40,10 +40,20 @@
   background-size: 56px 56px;
 }
 
+/* White texture layer: fine paper grain, a soft top sheen and a low corner
+   glow. Sits over the blue field and the ASCII glyphs, under the content. */
+@utility bg-white-texture {
+  background-image:
+    radial-gradient(115% 70% at 50% -10%, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0.02) 42%, transparent 72%),
+    radial-gradient(70% 55% at 100% 100%, rgb(255 255 255 / 0.04) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: auto, auto, 220px 220px;
+}
+
 /* No native smooth scroll: the smooth scroll library drives the page, and the
    two together fight over the scroll position. */
 html {
-  background-color: #080a0c;
+  background-color: #499ad6;
 }
 
 html.bright {
@@ -51,7 +61,8 @@ html.bright {
 }
 
 body {
-  @apply bg-ink font-sans text-white antialiased;
+  @apply font-sans text-white antialiased;
+  background-color: #499ad6;
 }
 
 html.bright body {
@@ -65,37 +76,636 @@ html.bright body {
   --lg-on: #24e077;
 }
 
-/* VaporCountdown label color: dark surfaces here are the default theme. */
+/* Countdown label color: dark surfaces here are the default theme. */
 :root,
 .dark {
   --ns-muted: #ffffff;
 }
 
-/* React Bits GlassSurface navbar bubbles: content fills the pill (no default
-   0.5rem inset), with a dark tint so white text stays readable over the tiles. */
-.nav-glass .glass-surface__content {
+/* Liquid glass navbar: logo pill on the left, links pill with a refractive
+   SVG-lens shell, pointer glow and sliding glass tab indicator in the centre,
+   and the Register pill on the right. Layout and motion follow the iOS 26
+   liquid glass switcher demo. */
+.site-nav-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  top: 16px;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.site-nav-row {
+  margin: 0 auto;
+  display: flex;
+  width: 100%;
+  max-width: 72rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.site-nav {
+  position: relative;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  background: transparent;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Logo and Register pills: same frosted glass as the links shell. */
+.site-nav-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  background: transparent;
+  box-shadow: none;
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.25s ease;
+}
+
+.site-nav-logo-img {
+  display: block;
+  height: 30px;
+  width: auto;
+}
+
+.site-nav-register {
+  padding: 0 22px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.site-nav-inner {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: center;
+  height: 50px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  --gx: 50%;
+  --gy: 50%;
+  --ga: 0;
+}
+
+/* Soft light that follows the pointer inside the pill. */
+.site-nav-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 999px;
+  clip-path: inset(0 round 999px);
+  pointer-events: none;
+  background: radial-gradient(
+    240px 150px at var(--gx) var(--gy),
+    rgb(205 228 255 / var(--ga)) 0%,
+    rgb(205 228 255 / 0) 74%
+  );
+  transition: background 0.18s ease;
+}
+
+.site-nav-item {
+  position: relative;
+  z-index: 2;
+  height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.site-nav-item:hover,
+.site-nav-item[data-active='true'] {
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .site-nav-bar {
+    top: 10px;
+  }
+
+  .site-nav-row {
+    padding: 0 8px;
+  }
+
+  .site-nav-pill {
+    height: 44px;
+    padding: 0 14px;
+  }
+
+  .site-nav-logo-img {
+    height: 24px;
+  }
+
+  .site-nav-register {
+    padding: 0 16px;
+    font-size: 12px;
+  }
+}
+
+/* Instagram-style story highlights in the Legacy section, plus the full-screen
+   story carousel they open. */
+.site-stories {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.site-stories::-webkit-scrollbar {
+  display: none;
+}
+
+.story-ring-btn {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: var(--font-sans);
 }
 
-.glass-surface.nav-glass {
-  background-color: rgb(13 26 36 / 0.45);
+.story-ring-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+  border-radius: 999px;
 }
 
-html.bright .glass-surface.nav-glass {
-  background-color: rgb(73 154 214 / 0.45);
+.story-ring {
+  display: grid;
+  padding: 3px;
+  border-radius: 999px;
+  background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
 }
 
-/* Navbar logo: dark artwork on the dark page, bright artwork once the
-   footer toggle adds .bright to <html>. */
-.nav-logo-dark {
+.story-ring-btn:hover .story-ring {
+  transform: scale(1.06);
+  filter: brightness(1.08);
+}
+
+.story-ring-btn:active .story-ring {
+  transform: scale(0.96);
+}
+
+.story-ring-gap {
+  display: grid;
+  padding: 3px;
+  border-radius: 999px;
+  background: #081b2e;
+}
+
+.story-ring-face {
+  display: grid;
+  place-items: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.story-ring-year {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.story-ring-label {
+  max-width: 6.5rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .story-ring-face {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+  .story-ring-year {
+    font-size: 0.9rem;
+  }
+}
+
+/* ---- story viewer ---- */
+.story-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.story-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  cursor: pointer;
+  background: rgb(4 14 26 / 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: story-fade-in 0.3s ease both;
+}
+
+.story-overlay.is-closing .story-scrim {
+  animation: story-fade-out 0.22s ease both;
+}
+
+.story-card {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 400px);
+  height: min(84vh, 720px);
+  border-radius: 28px;
+  overflow: hidden;
+  background: #071c30;
+  box-shadow:
+    0 30px 80px -20px rgb(0 10 24 / 0.75),
+    0 0 0 1px rgb(255 255 255 / 0.12);
+  animation: story-open 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  cursor: pointer;
+  user-select: none;
+}
+
+.story-overlay.is-closing .story-card {
+  animation: story-close 0.24s cubic-bezier(0.4, 0, 0.9, 0.5) both;
+}
+
+@keyframes story-open {
+  from {
+    opacity: 0;
+    transform: scale(0.72) translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes story-close {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.82) translateY(18px);
+  }
+}
+
+@keyframes story-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes story-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.story-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.story-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.story-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-bottom: 5rem;
+}
+
+.story-poster-word {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.story-poster-year {
+  font-family: var(--font-black, var(--font-sans));
+  font-size: clamp(4rem, 18vw, 5.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.story-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(4 14 26 / 0.5) 0%, transparent 22%, transparent 50%, rgb(4 14 26 / 0.82) 100%);
+  pointer-events: none;
+}
+
+.story-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 0 1.5rem 1.75rem;
+  text-align: left;
+  pointer-events: none;
+}
+
+.story-kicker {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.story-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.story-caption {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.82);
+}
+
+.story-bars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 12px 12px 0;
+}
+
+.story-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.28);
+  overflow: hidden;
+}
+
+.story-bar-fill {
   display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+  transform-origin: left center;
+  transform: scaleX(0);
 }
-.nav-logo-bright {
-  display: none;
+
+.story-bar-fill.is-active {
+  animation: story-progress linear forwards;
 }
-html.bright .nav-logo-dark {
-  display: none;
+
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
-html.bright .nav-logo-bright {
-  display: block;
+
+.story-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 26px 12px 0;
+  pointer-events: none;
+}
+
+.story-head-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid #24e077;
+  background: #0a2540;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #ffffff;
+  flex: 0 0 auto;
+}
+
+.story-head-name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.story-head-count {
+  margin-left: auto;
+  margin-right: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.story-close {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(4 14 26 / 0.42);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.story-close:hover {
+  background: rgb(4 14 26 / 0.7);
+  transform: scale(1.06);
+}
+
+.story-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.story-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-top: -19px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.9);
+  color: #0a2540;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgb(0 10 24 / 0.35);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.story-arrow:hover {
+  transform: scale(1.08);
+  background: #ffffff;
+}
+
+.story-arrow:active {
+  transform: scale(0.95);
+}
+
+.story-arrow-prev {
+  left: 10px;
+}
+
+.story-arrow-next {
+  right: 10px;
+}
+
+.story-arrow svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 480px) {
+  .story-card {
+    width: min(94vw, 400px);
+    height: min(82vh, 680px);
+  }
+  .story-arrow {
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+  }
+}
+
+/* Hero stickers: subtle breathing idle. Uses individual transform properties
+   (scale/translate) so it composes with the inline transform that places the
+   sticker. Pauses while hovered, pressed, dragged or focused. */
+@keyframes sticker-breathe {
+  0%,
+  100% {
+    scale: 1;
+    translate: 0 0;
+  }
+  50% {
+    scale: 1.01;
+    translate: 0 -1px;
+  }
+}
+
+.sticker-breathe {
+  animation: sticker-breathe 4.8s ease-in-out infinite;
+  animation-delay: var(--breathe-delay, 0s);
+}
+
+.sticker-breathe:hover,
+.sticker-breathe:active,
+.sticker-breathe:focus-within,
+.sticker-breathe:has(:active) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-breathe {
+    animation: none;
+  }
 }

@@ -68,18 +68,30 @@ export function AsciiDitherMedia({
     let raf = 0;
     let t = 0;
     let last = 0;
+    // cached CSS-pixel size, read only on resize (no layout read per frame)
+    let vw = 0;
+    let vh = 0;
+    // pause the drift while the page is scrolling or the tab is hidden
+    let lastScroll = -1e9;
+    const onScroll = () => {
+      lastScroll = performance.now();
+    };
+    let boostedBuf = new Float32Array(0);
     // bumped on every sampleImage() dispatch so a late-resolving onload from
     // a superseded resize (rapid window-resize) can detect it's stale and
     // bail instead of writing imageLum sized to an out-of-date cols/rows
     let sampleGen = 0;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const { width, height } = canvas.getBoundingClientRect();
+      vw = width;
+      vh = height;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       cols = Math.ceil(width / cellSize);
       rows = Math.ceil(height / cellSize);
+      if (boostedBuf.length < cols * rows) boostedBuf = new Float32Array(cols * rows);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.font = `${cellSize * 0.85}px "GeistMono", ui-monospace, monospace`;
       ctx.textAlign = "center";
@@ -134,8 +146,7 @@ export function AsciiDitherMedia({
     };
 
     const draw = () => {
-      const { width, height } = canvas.getBoundingClientRect();
-      ctx.clearRect(0, 0, width, height);
+      ctx.clearRect(0, 0, vw, vh);
       // ease cursor for a trailing resolve
       cursor.x += (cursor.tx - cursor.x) * 0.12;
       cursor.y += (cursor.ty - cursor.y) * 0.12;
@@ -157,25 +168,36 @@ export function AsciiDitherMedia({
           const d2 = dx * dx + dy * dy;
           let boosted = lum;
           if (d2 < r2 * 4) boosted = Math.min(1, lum + Math.exp(-d2 / r2) * 0.7);
+          boostedBuf[gy * cols + gx] = boosted;
 
-          if (mode === "ascii") {
-            const ch = ASCII_RAMP[Math.floor(boosted * (ASCII_RAMP.length - 1))];
-            if (ch !== " ") {
-              ctx.globalAlpha = 0.25 + boosted * 0.75;
-              ctx.fillText(ch, px, py);
-            }
-          } else if (mode === "dither") {
+          if (mode === "dither") {
             if (boosted > BAYER[(gy % 4) * 4 + (gx % 4)]) {
               ctx.globalAlpha = 0.9;
               ctx.fillRect(px - 1, py - 1, 2, 2);
             }
-          } else {
+          } else if (mode !== "ascii") {
             const rad = (boosted * cellSize) / 2.4;
             if (rad > 0.4) {
               ctx.globalAlpha = 0.3 + boosted * 0.7;
               ctx.beginPath();
               ctx.arc(px, py, rad, 0, Math.PI * 2);
               ctx.fill();
+            }
+          }
+        }
+      }
+      // ASCII: four alpha buckets, so globalAlpha changes 4 times, not per glyph
+      if (mode === "ascii") {
+        const alphaOf = (b: number) => 0.25 + ((b + 0.5) / 4) * 0.75
+        for (let b = 0; b < 4; b++) {
+          ctx.globalAlpha = alphaOf(b)
+          for (let gy = 0; gy < rows; gy++) {
+            for (let gx = 0; gx < cols; gx++) {
+              const boosted = boostedBuf[gy * cols + gx]
+              if (Math.min(3, Math.floor(boosted * 4)) !== b) continue
+              const ch = ASCII_RAMP[Math.floor(boosted * (ASCII_RAMP.length - 1))]
+              if (ch === " ") continue
+              ctx.fillText(ch, gx * cellSize + cellSize / 2, gy * cellSize + cellSize / 2)
             }
           }
         }
@@ -188,6 +210,8 @@ export function AsciiDitherMedia({
       raf = requestAnimationFrame(loop);
       if (now - last < FRAME_MS - 2) return;
       last = now;
+      // hold the field still during scroll and hidden tabs; no frame drawn
+      if (document.hidden || now - lastScroll < 150) return;
       t += TIME_STEP;
       draw();
     };
@@ -214,6 +238,7 @@ export function AsciiDitherMedia({
 
     resize();
     window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll, { passive: true });
     canvas.addEventListener("pointermove", onPointer);
     canvas.addEventListener("pointerleave", onLeave);
     if (reduced) {
@@ -226,6 +251,7 @@ export function AsciiDitherMedia({
       mo.disconnect();
       if (resizeTimer) clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
       canvas.removeEventListener("pointermove", onPointer);
       canvas.removeEventListener("pointerleave", onLeave);
     };

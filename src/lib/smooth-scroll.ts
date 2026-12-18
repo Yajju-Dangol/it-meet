@@ -61,6 +61,13 @@ export function startSmoothScroll() {
   stopClick = () => document.removeEventListener('click', onClick)
 }
 
+/** Pauses or resumes the smooth scroll (used while a modal is open). */
+export function setSmoothScrollPaused(paused: boolean) {
+  if (!lenis) return
+  if (paused) lenis.stop()
+  else lenis.start()
+}
+
 export function stopSmoothScroll() {
   stopClick?.()
   stopClick = null

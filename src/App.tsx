@@ -54,13 +54,21 @@ function App() {
       {/* Full-page ASCII dither background: animated noise field in ascii
           mode. height fills the fixed layer; pointer-events stay none so the
           page keeps receiving clicks/scroll. Glyphs inherit soft white. */}
+      {/* Not marked data-glisse-backdrop: glass cards bend their own live
+          backdrop in CSS, so no WebGL lens loop follows this canvas. */}
       <div
-        className="ascii-dither-bg pointer-events-none fixed inset-0 z-0 text-white/50"
+        className="ascii-dither-bg pointer-events-none fixed inset-0 z-0 text-white/20"
         aria-hidden="true"
-        {...{ 'data-glisse-backdrop': '' }}
       >
         <AsciiDitherMedia mode="ascii" cellSize={16} cursorRadius={150} />
       </div>
+
+      {/* White paper-grain texture + soft top sheen: gives the blue field a
+          premium finish. Sits above the ASCII layer, below the content. */}
+      <div
+        className="bg-white-texture pointer-events-none fixed inset-0 z-0 opacity-25"
+        aria-hidden="true"
+      />
 
       <div className="relative z-10">
         <Nav />

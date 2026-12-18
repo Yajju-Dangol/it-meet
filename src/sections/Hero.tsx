@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import StickerPeel from '../components/StickerPeel'
-import { VaporCountdown } from '../components/ui/countdown-vapor-digits'
+import { FrostCountdown } from '../components/ui/countdown-frost-glass'
 import { scrollToTarget } from '../lib/smooth-scroll'
 
 const goTo = (href: string) => scrollToTarget(href)
 
 // The component only shows HH:MM:SS (99h cap), so once we're weeks out this
 // reads as a daily clock — it counts down the final 99 hours verbatim.
-const EVENT_START = new Date('2026-12-18T10:00:00+05:45').getTime()
+const EVENT_START = new Date('2027-01-25T10:00:00+05:45').getTime()
 
 type StickerId =
   | 'pink'
@@ -35,14 +35,14 @@ const ACTIONS = [
 ] as const
 
 const ART: { id: StickerId; src: string; rotate: number; finish?: 'gloss' | 'matte' | 'holo' }[] = [
-  { id: 'pink', src: '/stickers/do-good-pink.png', rotate: -8 },
+  { id: 'pink', src: '/hackfest-sticker.png', rotate: -8 },
   { id: 'clash', src: '/clash-royale-sticker.webp', rotate: 6 },
   { id: 'claude', src: '/claude-sticker.webp', rotate: -6 },
   { id: 'mascot', src: '/animation-mascot.svg', rotate: 4 },
   { id: 'docker', src: '/docker-sticker.webp', rotate: -5 },
   { id: 'ku', src: '/ku-sticker.webp', rotate: 5 },
-  { id: 'purpose', src: '/stickers/give-a-purpose.png', rotate: -3, finish: 'holo' },
-  { id: 'apple', src: '/stickers/apple.png', rotate: -4 },
+  { id: 'purpose', src: '/diva-sticker.png', rotate: -3 },
+  { id: 'apple', src: '/acoustic-sticker.png', rotate: -4 },
 ]
 
 // The hero text column (eyebrow + subline) is ~444px wide from 640px up, so the
@@ -67,7 +67,7 @@ const MOBILE: Layout = {
     clash: { w: 55, x: -112, y: -134 },
     claude: { w: 77, x: 0, y: -134 },
     ku: { w: 67, x: 110, y: -130 },
-    purpose: { w: 101, x: -108, y: 262 },
+    purpose: { w: 130, x: -110, y: 262 },
     docker: { w: 84, x: 6, y: 268 },
     apple: { w: 55, x: 112, y: 264 },
   },
@@ -96,7 +96,7 @@ const tablet = (width: number): Layout => {
       clash: sideAt(width, sideW(118), 221 - CENTRE, 1),
       docker: sideAt(width, sideW(182), 387 - CENTRE, -1),
       ku: sideAt(width, sideW(138), 387 - CENTRE, 1),
-      purpose: { w: 84, x: -140, y: 596 - CENTRE },
+      purpose: { w: 120, x: -140, y: 596 - CENTRE },
       apple: { w: 54, x: 148, y: 604 - CENTRE },
     },
     buttons: {
@@ -122,7 +122,7 @@ const laptop = (width: number): Layout => {
       clash: sideAt(width, sideW(118), 300 - CENTRE, 1),
       docker: sideAt(width, sideW(182), 500 - CENTRE, -1),
       ku: sideAt(width, sideW(138), 500 - CENTRE, 1),
-      purpose: { w: 140, x: -175, y: 706 - CENTRE },
+      purpose: { w: 200, x: -175, y: 706 - CENTRE },
       apple: { w: 82, x: 175, y: 706 - CENTRE },
     },
     buttons: {
@@ -141,7 +141,7 @@ const WIDE: Layout = {
     clash: { w: 118, x: 428, y: -90 },
     docker: { w: 182, x: -428, y: 90 },
     ku: { w: 138, x: 428, y: 90 },
-    purpose: { w: 212, x: -175, y: 235 },
+    purpose: { w: 300, x: -185, y: 245 },
     apple: { w: 118, x: 175, y: 235 },
   },
   buttons: {
@@ -189,7 +189,7 @@ function Hero() {
     <section id="top" className="relative overflow-x-clip border-b border-white/10">
       <div className="relative h-[640px] sm:h-[640px] lg:h-[800px]">
         <div className="absolute inset-0 z-0 flex flex-col items-center justify-center px-6 pt-24 pb-10 text-center sm:pt-0 sm:pb-0">
-          <p className="w-full font-mono text-[8px] leading-relaxed tracking-[0.14em] text-white/60 uppercase sm:w-auto sm:text-[11px] sm:tracking-[0.22em]">
+          <p className="w-full font-mono text-[8px] leading-relaxed font-bold tracking-[0.06em] text-[#0A2540] uppercase sm:w-auto sm:text-[11px] sm:tracking-[0.1em]">
             Kathmandu University Computer Club presents
           </p>
           <h1 className="mt-5 w-full max-w-full text-[clamp(2.2rem,11vw,5.5rem)] leading-[0.98] font-black tracking-[-0.03em] text-white">
@@ -197,7 +197,7 @@ function Hero() {
             <br />
             2026
           </h1>
-          <p className="mt-5 w-full max-w-md px-2 text-sm leading-snug text-white/70 sm:mt-6 sm:w-auto sm:px-0 sm:text-lg">
+          <p className="mt-5 w-full max-w-md px-2 text-sm leading-snug text-[#0A2540] sm:mt-6 sm:w-auto sm:px-0 sm:text-lg">
             itmeet &rsquo;26 — Nepal&rsquo;s national-level IT festival. Connect. Compute. Create.
           </p>
           {/* Spacer keeps the centred text block at the same height the old
@@ -206,9 +206,10 @@ function Hero() {
           <div className="h-[44px] sm:h-[40px]" aria-hidden="true" />
         </div>
 
-        {ART.map((art) => {
+        {ART.map((art, i) => {
           const place = layout.stickers[art.id]
           if (!place) return null
+          const breatheDelay = ((i % 5) * 0.45).toFixed(2) + 's'
           if (staticStickers) {
             return (
               <img
@@ -217,11 +218,12 @@ function Hero() {
                 alt=""
                 draggable={false}
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-1/2 max-w-none select-none"
+                className="sticker-breathe pointer-events-none absolute top-1/2 left-1/2 max-w-none select-none"
                 style={{
                   width: place.w,
                   transform: `translate(-50%, -50%) translate(${place.x}px, ${place.y}px) rotate(${art.rotate}deg)`,
                   filter: 'drop-shadow(0 10px 16px rgb(0 0 0 / 0.28))',
+                  ['--breathe-delay' as string]: breatheDelay,
                 }}
               />
             )
@@ -229,6 +231,8 @@ function Hero() {
           return (
             <StickerPeel
               key={`${art.id}-${key}`}
+              className="sticker-breathe"
+              style={{ ['--breathe-delay' as string]: breatheDelay }}
               imageSrc={art.src}
               width={place.w}
               rotate={art.rotate}
@@ -291,7 +295,7 @@ function Hero() {
             Countdown to IT Meet &rsquo;26
           </p>
           <div className="mt-3">
-            <VaporCountdown targetDate={EVENT_START} className="text-white" />
+            <FrostCountdown targetDate={EVENT_START} className="text-[#0A2540]" />
           </div>
         </div>
       </div>

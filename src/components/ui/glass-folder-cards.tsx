@@ -505,7 +505,7 @@ function pump() {
   if (pumping) return
   pumping = true
   const tick = () => {
-    const until = performance.now() + 7
+    const until = performance.now() + 3
     while (queue.length && performance.now() < until) {
       const head = queue[0]
       if (head.job.step(4)) {
@@ -595,7 +595,7 @@ function ArtCanvas({
         io.disconnect()
         start()
       },
-      { rootMargin: "700px" },
+      { rootMargin: "300px" },
     )
     io.observe(el)
     return () => {
@@ -1272,8 +1272,8 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; }
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-width: 200px;
+  gap: 5px;
+  max-width: 250px;
   pointer-events: none;
   color: var(--gf-ink);
 }
@@ -1281,7 +1281,7 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; }
 .gf-root[data-place="top-left"] .gf-label { left: 28px; top: 34px; }
 .gf-root[data-place="top-right"] .gf-label { right: 32px; top: 52px; align-items: flex-start; }
 .gf-title {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -.012em;
@@ -1291,7 +1291,7 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; }
 }
 .gf-meta {
   font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: .03em;
   color: var(--gf-ink-soft);
   white-space: nowrap;

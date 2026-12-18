@@ -66,16 +66,15 @@ function Events() {
   const tone = bright ? 'light' : 'dark'
 
   return (
-    <section id="events" className="border-b border-white/10 py-24">
+    <section id="events" className="border-b border-white/10 py-24 [content-visibility:auto] [contain-intrinsic-size:auto_1500px]">
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">03 — Events</p>
             <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Pick your arena.
             </h2>
           </div>
-          <a href="#register" className="text-sm font-semibold text-mint transition hover:text-white">
+          <a href="#register" className="text-sm font-semibold text-[#0A2540] transition hover:text-white">
             See full schedule →
           </a>
         </div>
@@ -97,9 +96,6 @@ function Events() {
           ))}
         </ul>
 
-        <p className="mt-10 text-center font-mono text-[11px] tracking-[0.18em] text-white/40 uppercase">
-          Hover to lean · Click a folder to open
-        </p>
       </div>
     </section>
   )

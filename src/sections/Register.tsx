@@ -4,18 +4,15 @@ import { Button, Input } from 'glisse'
 function Register() {
   const [email, setEmail] = useState('')
   return (
-    <section id="register" className="relative overflow-hidden border-b border-white/10 py-24">
+    <section id="register" className="relative overflow-hidden border-b border-white/10 py-24 [content-visibility:auto] [contain-intrinsic-size:auto_520px]">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
 
       <div className="relative mx-auto max-w-3xl px-6 text-center">
-        <p className="font-mono text-[11px] tracking-[0.22em] text-mint uppercase">
-          Registrations open soon
-        </p>
-        <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-6xl">
+        <h2 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">
           Join IT Meet.<br />
-          <span className="text-white/45">Six days. One campus.</span>
+          <span className="text-[#0A2540]">Six days. One campus.</span>
         </h2>
-        <p className="mx-auto mt-5 max-w-md text-sm text-white/55">
+        <p className="mx-auto mt-5 max-w-md text-sm text-[#0A2540]">
           Leave your email and we will send you the schedule and the registration link.
         </p>
 
@@ -48,7 +45,7 @@ function Register() {
             Notify me
           </Button>
         </form>
-        <p className="mt-3 font-mono text-[10px] tracking-[0.14em] text-white/30 uppercase">
+        <p className="mt-3 font-mono text-[10px] tracking-[0.14em] text-[#0A2540] uppercase">
           The form is a placeholder. Connect it to your mailing list.
         </p>
       </div>
