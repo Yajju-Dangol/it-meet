@@ -2,25 +2,47 @@ import { useEffect, useState } from 'react'
 import LoadingScreen from './components/LoadingScreen'
 import Nav from './components/Nav'
 import AsciiDitherMedia from './components/ui/background-ascii-dither'
+import { NAVIGATE_EVENT, type NavigateDetail } from './lib/navigation'
 import { startSmoothScroll, stopSmoothScroll } from './lib/smooth-scroll'
+import CyberPage from './pages/CyberPage'
 import About from './sections/About'
 import Events from './sections/Events'
 import Faq from './sections/Faq'
 import Footer from './sections/Footer'
 import Hero from './sections/Hero'
 import Legacy from './sections/Legacy'
-import Register from './sections/Register'
 import Sponsors from './sections/Sponsors'
 
 function App() {
   // The page mounts and paints behind the first-load screen, so its images,
   // stickers and background field are ready the moment the loader fades out.
   const [ready, setReady] = useState(false)
+  const [path, setPath] = useState(() => window.location.pathname)
 
   // Smooth scroll for every in-page link.
   useEffect(() => {
     startSmoothScroll()
     return () => stopSmoothScroll()
+  }, [])
+
+  // In-app navigation: switch the path with no transition.
+  useEffect(() => {
+    const onNavigate = (event: Event) => {
+      const { to } = (event as CustomEvent<NavigateDetail>).detail
+      if (window.location.pathname !== to) window.history.pushState({}, '', to)
+      setPath(to)
+      window.scrollTo(0, 0)
+    }
+    const onPop = () => {
+      setPath(window.location.pathname)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener(NAVIGATE_EVENT, onNavigate)
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener(NAVIGATE_EVENT, onNavigate)
+      window.removeEventListener('popstate', onPop)
+    }
   }, [])
 
   // The ASCII field sits in a pointer-events-none layer behind the page, so its
@@ -45,6 +67,8 @@ function App() {
       document.documentElement.removeEventListener('pointerleave', leave)
     }
   }, [])
+
+  const isCyber = path === '/weshieldcyber'
 
   return (
     <div className="relative min-h-svh">
@@ -71,18 +95,24 @@ function App() {
       />
 
       <div className="relative z-10">
-        <Nav />
-        <main>
-          <Hero />
-          <About />
-          <Legacy />
-          <Events />
-          <Sponsors />
-          <Faq />
-          <Register />
-        </main>
-        <Footer />
+        {isCyber ? (
+          <CyberPage />
+        ) : (
+          <>
+            <Nav />
+            <main>
+              <Hero />
+              <About />
+              <Legacy />
+              <Events />
+              <Sponsors />
+              <Faq />
+            </main>
+            <Footer />
+          </>
+        )}
       </div>
+
     </div>
   )
 }

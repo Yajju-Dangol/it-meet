@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { NAV_GLASS, useLiquidGlass } from '../lib/liquid-glass'
+import { useEffect, useState } from 'react'
+import { cn } from '@/lib/utils'
+import { navigateTo } from '../lib/navigation'
 import { scrollToTarget } from '../lib/smooth-scroll'
+import { SheenPillButton, SheenPillSurface } from './ui/sheen-pill-button'
 
 const links = [
   { label: 'About', href: '#about' },
@@ -11,20 +13,22 @@ const links = [
 ] as const
 
 /**
- * Floating liquid-glass navbar: logo pill on the left, one centred links pill
- * with a refractive shell and pointer glow, and the Register pill on the right.
+ * Floating sheen-pill navbar: logo pill on the left, one pill holding all the
+ * links in the centre, and the Register pill on the right.
  */
 function Nav() {
-  const logoRef = useRef<HTMLAnchorElement>(null)
-  const shellRef = useRef<HTMLDivElement>(null)
-  const registerRef = useRef<HTMLAnchorElement>(null)
-  const innerRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState<number | null>(null)
+  const [scrolled, setScrolled] = useState(false)
 
-  // Every pill refracts its backdrop.
-  useLiquidGlass(logoRef, NAV_GLASS, true)
-  useLiquidGlass(shellRef, NAV_GLASS, true)
-  useLiquidGlass(registerRef, NAV_GLASS, true)
+  // Dynamic contrast: over the top of the page the pills are clear glass;
+  // once the page scrolls they switch to a darker tint so the text keeps
+  // strong contrast over the content below.
+  useEffect(() => {
+    const sync = () => setScrolled(window.scrollY > 24)
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    return () => window.removeEventListener('scroll', sync)
+  }, [])
 
   // Scroll spy: highlight the link for the section crossing the upper page.
   useEffect(() => {
@@ -55,80 +59,55 @@ function Nav() {
     }
   }, [])
 
-  const setGlow = (clientX: number, clientY: number, alpha: number) => {
-    const inner = innerRef.current
-    if (!inner) return
-    const nr = inner.getBoundingClientRect()
-    inner.style.setProperty('--gx', `${clientX - nr.left + inner.scrollLeft}px`)
-    inner.style.setProperty('--gy', `${clientY - nr.top}px`)
-    inner.style.setProperty('--ga', String(alpha))
-  }
-
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    setGlow(e.clientX, e.clientY, 0.22)
-  }
-
-  const onPointerLeave = () => {
-    innerRef.current?.style.setProperty('--ga', '0')
-  }
-
-  const onItemClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault()
-    scrollToTarget(href)
-  }
-
   return (
-    <header className="site-nav-bar">
+    <header className="site-nav-bar" data-scrolled={scrolled ? 'true' : undefined}>
       <div className="site-nav-row">
         {/* Logo pill */}
-        <a
-          ref={logoRef}
-          href="#top"
+        <SheenPillButton
           aria-label="IT Meet 2026 home"
-          className="site-nav-pill site-nav-logo pointer-events-auto"
-          onClick={(e) => {
-            e.preventDefault()
-            scrollToTarget('#top')
-          }}
+          width={84}
+          height={50}
+          className="pointer-events-auto"
+          onClick={() => scrollToTarget('#top')}
         >
-          <img src="/it-meet-white.svg" alt="IT Meet ’26" className="site-nav-logo-img" />
-        </a>
+          <img
+            src="/it-meet-white.svg"
+            alt="IT Meet ’26"
+            className="block h-[26px] w-auto"
+          />
+        </SheenPillButton>
 
-        {/* Links pill: hidden below desktop, like the original bar */}
-        <div ref={shellRef} className="site-nav site-nav-links pointer-events-auto hidden lg:block">
-          <div
-            ref={innerRef}
-            className="site-nav-inner"
-            onPointerMove={onPointerMove}
-            onPointerLeave={onPointerLeave}
-          >
-            <div className="site-nav-glow" aria-hidden="true" />
+        {/* Links: one pill holding every link, hidden below desktop */}
+        <nav aria-label="Main" className="pointer-events-auto hidden lg:block">
+          <SheenPillSurface width={508} height={46}>
             {links.map((link, i) => (
-              <a
+              <button
                 key={link.href}
-                href={link.href}
-                data-active={active === i ? 'true' : undefined}
-                className="site-nav-item"
-                onClick={(e) => onItemClick(e, link.href)}
+                type="button"
+                aria-current={active === i ? 'page' : undefined}
+                className={cn(
+                  'flex h-[34px] cursor-pointer items-center justify-center rounded-full px-4 text-[12px] tracking-[0.1em] whitespace-nowrap uppercase transition-colors duration-200',
+                  'text-white hover:text-white',
+                  active === i &&
+                    'bg-white/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.7),inset_0_-1px_2px_rgba(0,0,0,0.12)]',
+                )}
+                onClick={() => scrollToTarget(link.href)}
               >
                 {link.label}
-              </a>
+              </button>
             ))}
-          </div>
-        </div>
+          </SheenPillSurface>
+        </nav>
 
         {/* Register pill */}
-        <a
-          ref={registerRef}
-          href="#register"
-          className="site-nav-pill site-nav-register pointer-events-auto"
-          onClick={(e) => {
-            e.preventDefault()
-            scrollToTarget('#register')
-          }}
+        <SheenPillButton
+          width={130}
+          height={50}
+          className="pointer-events-auto"
+          onClick={(e) => navigateTo('/weshieldcyber', e.currentTarget.getBoundingClientRect())}
         >
-          Register
-        </a>
+          <span className="text-[13px] uppercase tracking-[0.08em]">Register</span>
+        </SheenPillButton>
       </div>
     </header>
   )

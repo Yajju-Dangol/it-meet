@@ -105,6 +105,24 @@ html.bright body {
   padding: 0 12px;
 }
 
+/* Dynamic contrast: darker glass once the page scrolls so the white labels
+   stay readable over whatever sits behind the bar. */
+.site-nav-bar[data-scrolled] [data-slot='sheen-pill-button'],
+.site-nav-bar[data-scrolled] [data-slot='sheen-pill-surface'] {
+  background-color: rgb(8 22 36 / 0.46);
+  box-shadow:
+    inset 2px -2px 1px -1px rgb(255 255 255 / 0.55),
+    inset -2px 2px 1px -1px rgb(255 255 255 / 0.55),
+    inset 6px -6px 1px -6px rgb(255 255 255 / 0.3),
+    inset -6px 6px 1px -6px rgb(255 255 255 / 0.3),
+    inset 0 0 2px rgb(0 0 0 / 0.55),
+    0 8px 20px rgb(0 0 0 / 0.28);
+}
+
+.site-nav-bar[data-scrolled] [data-layer='sheen-light-band'] {
+  opacity: 0.4;
+}
+
 .site-nav {
   position: relative;
   border-radius: 999px;

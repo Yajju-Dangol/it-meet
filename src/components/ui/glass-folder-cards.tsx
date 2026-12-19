@@ -1,4 +1,5 @@
 import * as React from "react"
+import { SheenPillButton } from "./sheen-pill-button"
 
 /**
  * Glass Folder Cards — a folder you can actually use, drawn as an object.
@@ -109,6 +110,12 @@ export type GlassFolderProps = {
   onFileSelect?: (file: FolderFile, index: number) => void
   /** Width in px. Everything else scales with it; the height is 0.96 × width. */
   width?: number
+  /** Shows a small sheen pill button in the lower-right of the front panel. */
+  onRegister?: () => void
+  /** When set, clicking the folder or its register pill calls this with the paper rect. */
+  onNavigate?: (origin: DOMRect) => void
+  /** Text for the register pill. @default "Register" */
+  registerLabel?: string
   className?: string
   style?: React.CSSProperties
 }
@@ -666,6 +673,9 @@ export default function GlassFolder({
   onOpenChange,
   onFileSelect,
   width = 340,
+  onRegister,
+  onNavigate,
+  registerLabel = "Register",
   className,
   style,
 }: GlassFolderProps) {
@@ -766,6 +776,12 @@ export default function GlassFolder({
     if (menuOpen) menuRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus()
   }, [menuOpen])
 
+  const paperRect = (): DOMRect => {
+    const sheet = filesRef.current?.querySelector<HTMLElement>(".gf-sheet")
+    const el = sheet ?? rootRef.current
+    return el ? el.getBoundingClientRect() : new DOMRect(0, 0, 0, 0)
+  }
+
   const addFile = () => {
     const made = onAdd?.(files)
     const file: FolderFile = made || { name: "Untitled " + (files.length + 1), meta: "Just now" }
@@ -857,6 +873,10 @@ export default function GlassFolder({
               aria-label={(open ? "Close " : "Open ") + label + ", " + count + (count === 1 ? " item" : " items")}
               onClick={() => {
                 setMenuOpen(false)
+                if (onNavigate) {
+                  onNavigate(paperRect())
+                  return
+                }
                 setOpen(!open)
               }}
             />
@@ -866,6 +886,23 @@ export default function GlassFolder({
                 {metaLine}
               </span>
             </div>
+            {onRegister ? (
+              <div className="gf-register">
+                <SheenPillButton
+                  width={90}
+                  height={36}
+                  aria-label={"Register for " + label}
+                  onClick={() => {
+                    if (onNavigate) onNavigate(paperRect())
+                    else onRegister?.()
+                  }}
+                >
+                  <span className="text-[11px] font-medium uppercase tracking-[0.08em]">
+                    {registerLabel}
+                  </span>
+                </SheenPillButton>
+              </div>
+            ) : null}
           </div>
 
           {/* the contents: after the glass in tab order, beneath it on screen */}
@@ -1016,7 +1053,10 @@ const GF_CSS = `
   isolation: isolate;
 }
 .gf-root[data-tone="dark"] { --gf-ink: #f5f5f7; --gf-ink-soft: rgba(245, 245, 247, .58); }
-.gf-root:hover, .gf-root:focus-within { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }
+@media (hover: hover) {
+  .gf-root:hover { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }
+}
+.gf-root:focus-within { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }
 .gf-root[data-open] { --gf-hinge: -24deg; --gf-lift: -96px; --gf-spread: 40px; --gf-fan: 5deg; --gf-stack: 30px; }
 
 .gf-stage {
@@ -1267,6 +1307,16 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; }
 .gf-hit:focus-visible ~ .gf-label .gf-title { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .gf-front:has(.gf-hit:focus-visible) .gf-front-rim path { stroke-width: 5; }
 
+.gf-register {
+  position: absolute;
+  right: 22px;
+  bottom: 26px;
+  z-index: 4;
+  line-height: 1;
+}
+.gf-root .gf-register [data-layer="sheen-label"],
+.gf-root .gf-register:hover [data-layer="sheen-label"] { color: #111113; filter: drop-shadow(0 1px 2px rgba(255, 255, 255, .3)); }
+
 .gf-label {
   position: absolute;
   z-index: 2;
@@ -1277,7 +1327,7 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; }
   pointer-events: none;
   color: var(--gf-ink);
 }
-.gf-root[data-place="bottom-left"] .gf-label { left: 28px; bottom: 32px; }
+.gf-root[data-place="bottom-left"] .gf-label { left: 28px; bottom: 32px; max-width: calc(100% - 148px); }
 .gf-root[data-place="top-left"] .gf-label { left: 28px; top: 34px; }
 .gf-root[data-place="top-right"] .gf-label { right: 32px; top: 52px; align-items: flex-start; }
 .gf-title {

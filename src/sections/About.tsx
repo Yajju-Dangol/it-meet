@@ -1,6 +1,11 @@
-import { Glass } from 'glisse'
+import { SheenPillSurface } from '@/components/ui/sheen-pill-button'
 
-const highlights = ['Workshops', 'Competitions', 'Networking', 'Career Fair'] as const
+const highlights = [
+  { label: 'Workshops', width: 124 },
+  { label: 'Competitions', width: 148 },
+  { label: 'Networking', width: 134 },
+  { label: 'Career Fair', width: 126 },
+] as const
 
 function About() {
   return (
@@ -10,13 +15,13 @@ function About() {
           <h2 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
             A festival built for people who make things.
           </h2>
-          <div className="mt-10 flex flex-wrap gap-2">
+          <div className="mt-10 flex flex-wrap gap-2.5">
             {highlights.map((item) => (
-              <Glass key={item} style={{ borderRadius: 999 }} className="px-4 py-1.5">
-                <span className="font-mono text-[10px] tracking-[0.16em] text-[#0A2540] uppercase">
-                  {item}
+              <SheenPillSurface key={item.label} width={item.width} height={38}>
+                <span className="font-mono text-[11px] tracking-[0.14em] text-white uppercase">
+                  {item.label}
                 </span>
-              </Glass>
+              </SheenPillSurface>
             ))}
           </div>
         </div>

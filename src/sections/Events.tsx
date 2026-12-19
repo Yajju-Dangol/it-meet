@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import GlassFolder, { type ArtPreset } from '../components/ui/glass-folder-cards'
+import { navigateTo } from '../lib/navigation'
+import { scrollToTarget } from '../lib/smooth-scroll'
 
 type EventItem = {
   name: string
@@ -74,9 +76,6 @@ function Events() {
               Pick your arena.
             </h2>
           </div>
-          <a href="#register" className="text-sm font-semibold text-[#0A2540] transition hover:text-white">
-            See full schedule →
-          </a>
         </div>
 
         <ul className="mt-14 grid justify-items-center gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -90,6 +89,12 @@ function Events() {
                 seed={3 + index * 7}
                 action="none"
                 width={folderWidth}
+                onRegister={() => scrollToTarget('#register')}
+                onNavigate={
+                  event.name === 'We Shield Cyber'
+                    ? (rect) => navigateTo('/weshieldcyber', rect)
+                    : undefined
+                }
                 files={[{ name: event.name, meta: event.date }]}
               />
             </li>

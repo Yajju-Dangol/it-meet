@@ -170,11 +170,11 @@ const HWF_CSS = `
   font-family: var(--hwf-mono); font-size: clamp(12.5px, 1.1vw, 15px); letter-spacing: .18em; text-transform: uppercase; line-height: 1.75;
 }
 .hwf-brand strong { display: block; font-weight: 500; }
-.hwf-brand span { opacity: .45; }
-.hwf-col h3 { margin: 0; font: inherit; opacity: .4; font-weight: 500; }
+.hwf-brand span { opacity: 1; }
+.hwf-col h3 { margin: 0; font: inherit; opacity: 1; font-weight: 500; }
 .hwf-col ul { list-style: none; margin: 0; padding: 0; }
 .hwf-col a, .hwf-up {
-  color: inherit; text-decoration: none; opacity: .78; background: none; border: 0; padding: 0;
+  color: inherit; text-decoration: none; opacity: 1; background: none; border: 0; padding: 0;
   font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
   background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px;
   background-repeat: no-repeat; background-position: 0 100%; transition: opacity .25s ease, background-size .35s cubic-bezier(.2,.7,.1,1);
@@ -183,7 +183,7 @@ const HWF_CSS = `
 .hwf-toggle {
   display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
   color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit;
-  background: none; border: 0; padding: 0; opacity: .78; transition: opacity .25s ease;
+  background: none; border: 0; padding: 0; opacity: 1; transition: opacity .25s ease;
 }
 .hwf-toggle:hover, .hwf-toggle:focus-visible { opacity: 1; }
 .hwf-toggle:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
@@ -193,6 +193,7 @@ const HWF_CSS = `
 }
 .hwf-toggle[aria-pressed="true"] .hwf-dot { transform: scale(1.35); }
 .hwf-col a:focus-visible, .hwf-up:focus-visible, .hwf-toggle:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; opacity: 1; }
+.hwf-top, .hwf-rule { color: #ffffff; }
 .hwf-rule {
   position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px;
   margin: clamp(18px, 2.6vw, 30px) clamp(20px, 3.4vw, 44px) 0; padding-top: 12px;
