@@ -16,13 +16,16 @@ const pages = [
   { label: 'FAQ', href: '#faq' },
 ] as const
 
+// Auto theme from the device preference is disabled for now. The site starts in
+// light (bright) mode. Set this to true to follow the device theme again.
+const FOLLOW_DEVICE_THEME = false
+
 function Footer() {
-  // The inline script in index.html sets the `bright` class from the device
-  // theme before first paint, so this reads the theme already on <html>.
+  // Reads the theme already on <html>. The page starts in light (bright) mode.
   const [bright, setBright] = useState(() =>
     typeof document === 'undefined' ? true : document.documentElement.classList.contains('bright'),
   )
-  // Until the footer toggle is used, follow the device theme as it changes.
+  // While following the device theme, stop once the footer toggle is used.
   const touched = useRef(false)
 
   useEffect(() => {
@@ -34,6 +37,7 @@ function Footer() {
   }, [bright])
 
   useEffect(() => {
+    if (!FOLLOW_DEVICE_THEME) return
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     const onChange = (e: MediaQueryListEvent) => {
       if (!touched.current) setBright(!e.matches)
