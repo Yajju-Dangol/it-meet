@@ -58,23 +58,126 @@ const sideAt = (width: number, size: number, y: number, dir: -1 | 1): Place => {
 
 // --- mobile (<640): stage 640px tall, no usable side gutter (the eyebrow and
 // subline fill the width), so stickers live in the band above the eyebrow and
-// the band under the CTA row. Checked against 320px text extremes:
-// eyebrow top 226, subline bottom 426, CTA row 447-517, stage bottom 640.
-const MOBILE: Layout = {
-  stickers: {
-    pink: { w: 103, x: -104, y: -208 },
-    mascot: { w: 58, x: 112, y: -204 },
-    clash: { w: 55, x: -112, y: -134 },
-    claude: { w: 77, x: 0, y: -134 },
-    ku: { w: 67, x: 110, y: -130 },
-    purpose: { w: 130, x: -110, y: 262 },
-    docker: { w: 84, x: 6, y: 268 },
-    apple: { w: 55, x: 112, y: 264 },
-  },
-  buttons: {
-    register: { w: 140, x: -74, y: 162 },
-    explore: { w: 140, x: 74, y: 162 },
-  },
+// the band under the CTA row. Sizes and positions follow the screen width so
+// the stickers stay larger on phones while clearing the text at every width.
+//
+// Bounding-box ratios (rotated width and height over rendered width) measured
+// from the live stickers; used to anchor edges and keep clear gaps.
+const BOX = {
+  pink: { w: 1.097, h: 0.835 },
+  clash: { w: 1.11, h: 1.11 },
+  claude: { w: 1.117, h: 1.117 },
+  mascot: { w: 1.103, h: 1.379 },
+  ku: { w: 1.09, h: 1.09 },
+  purpose: { w: 1.023, h: 0.392 },
+  docker: { w: 1.083, h: 1.083 },
+  apple: { w: 1.073, h: 1.055 },
+} as const
+
+// Top of the readable text block on mobile. The text stack is vertically
+// centred in the 640px stage; the title grows with 11vw and the subline is
+// three lines on narrow phones, two above ~345px.
+const mobileTextTop = (width: number) =>
+  299.5 - width * 0.1078 - (width < 345 ? 29 : 19.5)
+
+const mobile = (width: number): Layout => {
+  const CENTRE = 320
+  const W = width / 2
+  const textTop = mobileTextTop(width)
+  const topEdge = 66
+  const bottomOfTopBand = textTop - 8
+
+  const place = (box: { w: number; h: number }, w: number, cx: number, bottom: number): Place => {
+    const bh = w * box.h
+    return { w, x: cx - W, y: bottom - bh / 2 - CENTRE }
+  }
+
+  // Bottom band: three stickers between the CTA row and the stage bottom.
+  const kb = Math.min(1.22, 1.08 + Math.max(0, width - 320) * 0.0008)
+  const purposeW = Math.round(130 * kb)
+  const dockerW = Math.round(84 * kb)
+  const appleW = Math.round(55 * kb)
+  const purposeBox = { w: purposeW * BOX.purpose.w, h: purposeW * BOX.purpose.h }
+  const dockerBox = { w: dockerW * BOX.docker.w, h: dockerW * BOX.docker.h }
+  const appleBox = { w: appleW * BOX.apple.w, h: appleW * BOX.apple.h }
+  const bottomStickers: Record<'purpose' | 'docker' | 'apple', Place> = {
+    purpose: {
+      w: purposeW,
+      x: 6 + purposeBox.w / 2 - W,
+      y: 616 - purposeBox.h / 2 - CENTRE,
+    },
+    docker: {
+      w: dockerW,
+      x: (6 + purposeBox.w + (width - 6 - appleBox.w)) / 2 - W,
+      y: 636 - dockerBox.h / 2 - CENTRE,
+    },
+    apple: {
+      w: appleW,
+      x: width - 6 - appleBox.w / 2 - W,
+      y: 620 - appleBox.h / 2 - CENTRE,
+    },
+  }
+
+  const topStickers: Partial<Record<StickerId, Place>> = {}
+
+  if (width >= 480) {
+    // Wide phones: pink and mascot hug the top corners and the other three
+    // sit in the gap between them, bottom-aligned above the eyebrow.
+    const k = Math.min(1.24, (width - 44) / 397)
+    const pinkW = Math.round(103 * k)
+    const mascotW = Math.round(58 * k)
+    const clashW = Math.round(55 * k)
+    const claudeW = Math.round(77 * k)
+    const kuW = Math.round(67 * k)
+    const pinkBox = { w: pinkW * BOX.pink.w, h: pinkW * BOX.pink.h }
+    const mascotBox = { w: mascotW * BOX.mascot.w, h: mascotW * BOX.mascot.h }
+    const clashBox = { w: clashW * BOX.clash.w, h: clashW * BOX.clash.h }
+    const claudeBox = { w: claudeW * BOX.claude.w, h: claudeW * BOX.claude.h }
+    const kuBox = { w: kuW * BOX.ku.w, h: kuW * BOX.ku.h }
+    const pinkLeft = 8
+    const mascotRight = width - 8
+    const gapStart = pinkLeft + pinkBox.w
+    const gapEnd = mascotRight - mascotBox.w
+    const gap = Math.max(0, gapEnd - gapStart - (clashBox.w + claudeBox.w + kuBox.w)) / 4
+    let cursor = gapStart + gap
+    topStickers.pink = place(BOX.pink, pinkW, pinkLeft + pinkBox.w / 2, topEdge + pinkBox.h)
+    topStickers.mascot = place(BOX.mascot, mascotW, mascotRight - mascotBox.w / 2, topEdge + mascotBox.h)
+    topStickers.clash = place(BOX.clash, clashW, cursor + clashBox.w / 2, bottomOfTopBand)
+    cursor += clashBox.w + gap
+    topStickers.claude = place(BOX.claude, claudeW, cursor + claudeBox.w / 2, bottomOfTopBand)
+    cursor += claudeBox.w + gap
+    topStickers.ku = place(BOX.ku, kuW, cursor + kuBox.w / 2, bottomOfTopBand)
+  } else {
+    // Narrow phones: pink top-left, mascot top-right, clash under pink,
+    // claude between them and ku under mascot. The right-hand stack (mascot
+    // plus ku) sets the shared scale so it always fits the top band.
+    const k = Math.min(1.16, 0.97 + Math.max(0, width - 320) * 0.0017)
+    const bandHeight = bottomOfTopBand - topEdge
+    const rightStack = Math.min(1.1, bandHeight / 153)
+    const pinkW = Math.round(103 * k)
+    const clashW = Math.round(55 * k)
+    const claudeW = Math.round(77 * k)
+    const mascotW = Math.round(58 * rightStack)
+    const kuW = Math.round(67 * rightStack)
+    const pinkBox = { w: pinkW * BOX.pink.w, h: pinkW * BOX.pink.h }
+    const clashBox = { w: clashW * BOX.clash.w, h: clashW * BOX.clash.h }
+    const mascotBox = { w: mascotW * BOX.mascot.w, h: mascotW * BOX.mascot.h }
+    const kuBox = { w: kuW * BOX.ku.w, h: kuW * BOX.ku.h }
+    const pinkLeft = 2
+    topStickers.pink = place(BOX.pink, pinkW, pinkLeft + pinkBox.w / 2, topEdge + pinkBox.h)
+    topStickers.clash = place(BOX.clash, clashW, 14 + clashBox.w / 2, bottomOfTopBand)
+    topStickers.claude = place(BOX.claude, claudeW, W, bottomOfTopBand)
+    topStickers.mascot = place(BOX.mascot, mascotW, width - 8 - mascotBox.w / 2, topEdge + mascotBox.h)
+    topStickers.ku = place(BOX.ku, kuW, width - 8 - kuBox.w / 2, bottomOfTopBand)
+  }
+
+  return {
+    stickers: { ...topStickers, ...bottomStickers },
+    buttons: {
+      register: { w: 140, x: -74, y: 162 },
+      explore: { w: 140, x: 74, y: 162 },
+    },
+  }
 }
 
 // --- tablet (640-1023): stage 640px tall, eyebrow top 158, subline bottom 444,
@@ -151,7 +254,7 @@ const WIDE: Layout = {
 }
 
 const layoutFor = (width: number): Layout =>
-  width < 640 ? MOBILE : width >= 1280 ? WIDE : width >= 1024 ? laptop(width) : tablet(width)
+  width < 640 ? mobile(width) : width >= 1280 ? WIDE : width >= 1024 ? laptop(width) : tablet(width)
 
 function Hero() {
   const [width, setWidth] = useState(() =>

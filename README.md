@@ -9,6 +9,7 @@ The IT Meet 2026 landing page. A Vite + React single-page app with Tailwind CSS 
 - [Tailwind CSS 4](https://tailwindcss.com/docs) via the official [`@tailwindcss/vite`](https://tailwindcss.com/docs/installation/using-vite) plugin
 - [Lenis](https://lenis.darkroom.engineering/) for smooth scrolling
 - [Glisse](https://glisse.dev/) glass components
+- [Glimm](https://glimm.dev/) for WebGL page transitions
 - [Oxlint](https://oxc.rs/docs/guide/usage/linter) for linting
 
 ## Getting started
@@ -33,7 +34,7 @@ The dev server runs at http://localhost:5173.
 
 ```
 src/
-  App.tsx             # Route switch (home / weshieldcyber) and page shell
+  App.tsx             # Route switch (home / event pages), page transitions, page shell
   main.tsx            # React entry point
   index.css           # Tailwind import, Lexend font, theme colors, dark-mode rules
   pages/
@@ -62,6 +63,10 @@ public/
   *.webp / *.svg      # Stickers, mascot, logo, favicon
 vite.config.ts        # Vite plugins (React, Tailwind) and the @ alias
 ```
+
+## Page transitions
+
+Every view change runs through Glimm: first load to the landing page, landing to an event page, event page back to landing, and browser back/forward. The band uses the site palette (navy `#192e3a`, white, mint `#24e077`, sky `#459ad5`) and spans the full viewport edge to edge, with a gentle curve (`curve: 0.16`, `span: 1`). The settings live in `src/App.tsx` (`PALETTE`, `SWEEP`). Reduced-motion users and browsers without WebGL switch views without the sweep.
 
 ## Theme
 

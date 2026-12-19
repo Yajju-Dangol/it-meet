@@ -1,4 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react'
+import { createShader } from 'glimm'
+import { GlimmProvider, useGlimm } from 'glimm/react'
 import LoadingScreen from './components/LoadingScreen'
 import Nav from './components/Nav'
 import AsciiDitherMedia from './components/ui/background-ascii-dither'
@@ -37,11 +39,42 @@ const EVENT_PAGES: Record<string, ComponentType> = {
   '/acousticnight': AcousticNight,
 }
 
-function App() {
+// Site palette from index.css, in the order shown on the brand swatches:
+// navy, white, mint, sky. Glimm fits the sweep gradient through these colours.
+const PALETTE = ['#192e3a', '#ffffff', '#24e077', '#459ad5']
+
+// One shared sweep for every view change: loader to landing, landing to an
+// event, event back to landing, and browser back/forward. The band spans the
+// full viewport edge to edge, with a gentle curve so the reveal reads like one
+// frame lifting to open the next.
+const SWEEP = {
+  palette: PALETTE,
+  direction: 'ttb',
+  easing: 'easeInOutCubic',
+  sweepMs: 1050,
+  outroMs: 240,
+  midpoint: 0.52,
+  bandTight: 18,
+  waveAmount: 0.3,
+} as const
+
+// The loader hands over to the landing page. The incoming view is already
+// painted behind the loader, so the band leads immediately with a fast start
+// (easeOutQuart) instead of the slow ease-in used between content pages. This
+// removes the dead beat on phones after the counter reaches 100.
+const LOADER_SWEEP = {
+  ...SWEEP,
+  easing: 'easeOutQuart',
+  sweepMs: 950,
+  bandTight: 14,
+} as const
+
+function AppInner() {
   // The page mounts and paints behind the first-load screen, so its images,
-  // stickers and background field are ready the moment the loader fades out.
+  // stickers and background field are ready the moment the loader is swept away.
   const [ready, setReady] = useState(false)
   const [path, setPath] = useState(() => window.location.pathname)
+  const { sweep } = useGlimm()
 
   // Smooth scroll for every in-page link.
   useEffect(() => {
@@ -49,17 +82,34 @@ function App() {
     return () => stopSmoothScroll()
   }, [])
 
-  // In-app navigation: switch the path with no transition.
+  // Let the first-load screen go behind the sweep instead of fading out alone.
+  const onLoaded = () => {
+    sweep(() => setReady(true), LOADER_SWEEP)
+  }
+
+  // In-app navigation: push the path at the sweep midpoint.
   useEffect(() => {
     const onNavigate = (event: Event) => {
       const { to } = (event as CustomEvent<NavigateDetail>).detail
-      if (window.location.pathname !== to) window.history.pushState({}, '', to)
-      setPath(to)
-      window.scrollTo(0, 0)
+      if (window.location.pathname === to) return
+      sweep(
+        () => {
+          window.history.pushState({}, '', to)
+          window.scrollTo(0, 0)
+          setPath(to)
+        },
+        SWEEP,
+      )
     }
     const onPop = () => {
-      setPath(window.location.pathname)
-      window.scrollTo(0, 0)
+      const to = window.location.pathname
+      sweep(
+        () => {
+          window.scrollTo(0, 0)
+          setPath(to)
+        },
+        SWEEP,
+      )
     }
     window.addEventListener(NAVIGATE_EVENT, onNavigate)
     window.addEventListener('popstate', onPop)
@@ -67,7 +117,7 @@ function App() {
       window.removeEventListener(NAVIGATE_EVENT, onNavigate)
       window.removeEventListener('popstate', onPop)
     }
-  }, [])
+  }, [sweep])
 
   // Restore the base title when leaving an event page.
   useEffect(() => {
@@ -102,7 +152,7 @@ function App() {
   return (
     <div className="relative min-h-svh">
       {/* Blue first-load screen with the running penguin and the counter. */}
-      {!ready && <LoadingScreen onDone={() => setReady(true)} />}
+      {!ready && <LoadingScreen onDone={onLoaded} />}
 
       {/* Full-page ASCII dither background: animated noise field in ascii
           mode. height fills the fixed layer; pointer-events stay none so the
@@ -143,6 +193,17 @@ function App() {
       </div>
 
     </div>
+  )
+}
+
+function App() {
+  return (
+    <GlimmProvider
+      {...SWEEP}
+      shaderFactory={(opts) => createShader({ ...opts, curve: 0.16, span: 1 })}
+    >
+      <AppInner />
+    </GlimmProvider>
   )
 }
 

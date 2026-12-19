@@ -17,8 +17,6 @@ const BODY_FEET = BODY_BOTTOM / BODY_W
 
 /** Count length. Linear from 0 to 100. */
 const RUN_MS = 3360
-/** Fade-out length once the counter is done. */
-const FADE_MS = 400
 /** Start even if the image never reports a load. */
 const LOAD_FALLBACK_MS = 1200
 
@@ -33,8 +31,6 @@ export default function LoadingScreen({ onDone }: { onDone?: () => void }) {
   doneRef.current = onDone
   const [percent, setPercent] = useState(0)
   const [started, setStarted] = useState(false)
-  const [fading, setFading] = useState(false)
-  const [hidden, setHidden] = useState(false)
 
   // The penguin's run is kept by the SVG, so start counting once it is running.
   useEffect(() => {
@@ -48,7 +44,6 @@ export default function LoadingScreen({ onDone }: { onDone?: () => void }) {
     const start = performance.now()
     const root = rootRef.current
     let raf = 0
-    let timer = 0
 
     const tick = (now: number) => {
       const p = Math.min((now - start) / RUN_MS, 1)
@@ -63,29 +58,20 @@ export default function LoadingScreen({ onDone }: { onDone?: () => void }) {
         return
       }
 
-      setFading(true)
-      timer = window.setTimeout(() => {
-        setHidden(true)
-        doneRef.current?.()
-      }, FADE_MS)
+      // The parent plays the page sweep and unmounts this screen at its
+      // midpoint, so the loader stays solid until the band covers it.
+      doneRef.current?.()
     }
 
     raf = requestAnimationFrame(tick)
 
-    return () => {
-      cancelAnimationFrame(raf)
-      window.clearTimeout(timer)
-    }
+    return () => cancelAnimationFrame(raf)
   }, [started])
-
-  if (hidden) return null
 
   return (
     <div
       ref={rootRef}
-      className={`fixed inset-0 z-[300] overflow-hidden bg-[#499ad6] transition-opacity duration-[400ms] ease-out ${
-        fading ? 'opacity-0' : 'opacity-100'
-      }`}
+      className="fixed inset-0 z-[300] overflow-hidden bg-[#499ad6]"
       style={
         {
           '--p': 0,
