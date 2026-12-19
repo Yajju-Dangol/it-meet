@@ -30,7 +30,7 @@ type Layout = {
 // The two CTA pills are peelable stickers too (btn-*.png, 640x320). A tap
 // (press without a drag past the threshold) navigates; dragging peels them.
 const ACTIONS = [
-  { id: 'register', src: '/stickers/btn-register.png', rotate: -2, href: '#register', label: 'Register now' },
+  { id: 'register', src: '/stickers/btn-register.png', rotate: -2, href: '#events', label: 'Register now' },
   { id: 'explore', src: '/stickers/btn-explore.png', rotate: 1, href: '#events', label: 'Explore events' },
 ] as const
 
@@ -197,7 +197,7 @@ function Hero() {
             <br />
             2026
           </h1>
-          <p className="mt-5 w-full max-w-md px-2 text-sm leading-snug text-[#0A2540] sm:mt-6 sm:w-auto sm:px-0 sm:text-lg">
+          <p className="mt-5 w-full max-w-md px-2 text-sm leading-snug font-medium text-[#0A2540] sm:mt-6 sm:w-auto sm:px-0 sm:text-lg">
             itmeet &rsquo;26 — Nepal&rsquo;s national-level IT festival. Connect. Compute. Create.
           </p>
           {/* Spacer keeps the centred text block at the same height the old

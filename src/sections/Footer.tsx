@@ -19,16 +19,16 @@ const pages = [
 function Footer() {
   // Bright is the primary theme: <html class="bright"> ships in index.html, so
   // the page paints blue before React mounts and the toggle switches to dark.
-  const [bright, setBright] = useState(true)
+  const [bright, setBright] = useState(() =>
+    typeof document === 'undefined' ? true : document.documentElement.classList.contains('bright'),
+  )
 
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('bright', bright)
+    root.dataset.theme = bright ? 'light' : 'dark'
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (meta) meta.content = bright ? '#499ad6' : '#080a0c'
-    return () => {
-      root.classList.remove('bright')
-    }
   }, [bright])
 
   return (
@@ -49,9 +49,9 @@ function Footer() {
       ]}
       preset="night"
       palette={{ background: 'transparent', ink: '#ffffff', warm: '#24e077' }}
-      fontFamily="'Archivo Black', 'Arial Black', sans-serif"
-      fontWeight={400}
-      monoFamily="'Archivo Black', 'Arial Black', sans-serif"
+      fontFamily="'Lexend', Arial, sans-serif"
+      fontWeight={700}
+      monoFamily="'Lexend', Arial, sans-serif"
       height="clamp(460px, 62vw, 640px)"
       themeToggle
       bright={bright}

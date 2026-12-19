@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { navigateTo } from '../lib/navigation'
 import { scrollToTarget } from '../lib/smooth-scroll'
 import { SheenPillButton, SheenPillSurface } from './ui/sheen-pill-button'
 
@@ -104,7 +103,7 @@ function Nav() {
           width={130}
           height={50}
           className="pointer-events-auto"
-          onClick={(e) => navigateTo('/weshieldcyber', e.currentTarget.getBoundingClientRect())}
+          onClick={() => scrollToTarget('#events')}
         >
           <span className="text-[13px] uppercase tracking-[0.08em]">Register</span>
         </SheenPillButton>

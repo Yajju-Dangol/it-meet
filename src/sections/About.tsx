@@ -27,16 +27,16 @@ function About() {
         </div>
 
         <div className="lg:pt-9">
-          <p className="max-w-lg text-base leading-relaxed text-[#0A2540]">
+          <p className="max-w-lg text-base leading-relaxed font-medium text-[#0A2540]">
             IT Meet is an annual, national-level event by Kathmandu University Computer Club. It
             celebrates new work in information technology and brings together tech enthusiasts from
             all over Nepal.
           </p>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-[#0A2540]">
+          <p className="mt-4 max-w-lg text-base leading-relaxed font-medium text-[#0A2540]">
             The week gives students a platform to share ideas, join workshops, enter competitions and
             meet the people who build Nepal&apos;s tech community.
           </p>
-          <p className="mt-8 max-w-lg border-t border-white/10 pt-6 text-sm leading-relaxed text-[#0A2540]">
+          <p className="mt-8 max-w-lg border-t border-white/10 pt-6 text-sm leading-relaxed font-medium text-[#0A2540]">
             Past editions brought in more than 10,000 participants from over 24 schools, colleges and
             universities across the country.
           </p>

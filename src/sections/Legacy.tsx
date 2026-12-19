@@ -31,9 +31,9 @@ function Legacy() {
       </div>
 
       <div className="mx-auto mt-12 max-w-6xl px-5 sm:mt-14 sm:px-10">
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/25 bg-white/15 lg:grid-cols-4">
+        <dl className="legacy-stats grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/25 bg-white/15 lg:grid-cols-4">
           {stats.map((stat) => (
-            <div key={stat.label} className="bg-[#2f86c5]/60 p-8">
+            <div key={stat.label} className="legacy-stat bg-[#2f86c5]/60 p-8">
               <dd className="text-4xl font-black tracking-tight text-white sm:text-5xl">
                 {stat.value}
               </dd>

@@ -300,8 +300,8 @@ const CSS = `/* FAQ Index - TACTILE UI block. Everything under .fq. */
   --fq-rule-2: rgb(38 37 31 / 0.34);
   --fq-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .35 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
   --fq-drop: rgb(24 25 28 / 0.3);
-  --fq-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --fq-type-face: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --fq-sans: 'Lexend', Arial, sans-serif;
+  --fq-type-face: 'Lexend', Arial, sans-serif;
 
   position: relative;
   container: fq / inline-size;
