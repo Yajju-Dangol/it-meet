@@ -14,7 +14,7 @@ function Legacy() {
       <div className="grid gap-6 sm:gap-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 text-center sm:px-10">
           <img
-            src="/mascot-handshake-sticker.png"
+            src="/mascot-handshake-sticker.webp"
             alt=""
             aria-hidden="true"
             draggable={false}

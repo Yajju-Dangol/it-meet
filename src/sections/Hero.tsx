@@ -35,14 +35,14 @@ const ACTIONS = [
 ] as const
 
 const ART: { id: StickerId; src: string; rotate: number; finish?: 'gloss' | 'matte' | 'holo' }[] = [
-  { id: 'pink', src: '/hackfest-sticker.png', rotate: -8 },
+  { id: 'pink', src: '/hackfest-sticker.webp', rotate: -8 },
   { id: 'clash', src: '/clash-royale-sticker.webp', rotate: 6 },
   { id: 'claude', src: '/claude-sticker.webp', rotate: -6 },
   { id: 'mascot', src: '/animation-mascot.svg', rotate: 4 },
   { id: 'docker', src: '/docker-sticker.webp', rotate: -5 },
   { id: 'ku', src: '/ku-sticker.webp', rotate: 5 },
-  { id: 'purpose', src: '/diva-sticker.png', rotate: -3 },
-  { id: 'apple', src: '/acoustic-sticker.png', rotate: -4 },
+  { id: 'purpose', src: '/diva-sticker.webp', rotate: -3 },
+  { id: 'apple', src: '/acoustic-sticker.webp', rotate: -4 },
 ]
 
 // The hero text column (eyebrow + subline) is ~444px wide from 640px up, so the
