@@ -1,12 +1,14 @@
-# IT Meet
+# IT Meet 2026
 
-A Vite + React single-page app with Tailwind CSS v4.
+The IT Meet 2026 landing page. A Vite + React single-page app with Tailwind CSS v4. It has one landing page (`/`) and one placeholder route per event (for example `/empowerher`, `/weshieldcyber`).
 
 ## Stack
 
 - [React 19](https://react.dev/) with TypeScript
 - [Vite 8](https://vite.dev/) (dev server + build)
 - [Tailwind CSS 4](https://tailwindcss.com/docs) via the official [`@tailwindcss/vite`](https://tailwindcss.com/docs/installation/using-vite) plugin
+- [Lenis](https://lenis.darkroom.engineering/) for smooth scrolling
+- [Glisse](https://glisse.dev/) glass components
 - [Oxlint](https://oxc.rs/docs/guide/usage/linter) for linting
 
 ## Getting started
@@ -31,20 +33,40 @@ The dev server runs at http://localhost:5173.
 
 ```
 src/
-  App.tsx      # App component
-  main.tsx     # React entry point
-  index.css    # Tailwind import + base theme
-vite.config.ts # Vite plugins (React, Tailwind)
+  App.tsx             # Route switch (home / weshieldcyber) and page shell
+  main.tsx            # React entry point
+  index.css           # Tailwind import, Lexend font, theme colors, dark-mode rules
+  pages/
+    <Event>.tsx        # One "Coming soon..." page for each event route
+  sections/
+    Hero.tsx          # Title, stickers, countdown
+    About.tsx         # About text and highlight pills
+    Legacy.tsx        # Past-edition numbers
+    Events.tsx        # Glass folder event cards
+    Sponsors.tsx      # Sponsor badges
+    Faq.tsx           # Glass accordion FAQ
+    Footer.tsx        # Footer wrapper and theme toggle
+  components/
+    Nav.tsx           # Top glass nav
+    LoadingScreen.tsx # First-load screen
+    StickerPeel.*     # Peelable sticker (WebGL)
+    ui/               # Shared UI: sheen pills, folders, footer, badges...
+  lib/
+    events.ts         # Event list and its route paths
+    navigation.ts     # In-app route switch without a router
+    smooth-scroll.ts  # Lenis setup and scroll helpers
+    utils.ts          # cn() class helper
+public/
+  fonts/              # Self-hosted Lexend font
+  stickers/           # CTA sticker images
+  *.webp / *.svg      # Stickers, mascot, logo, favicon
+vite.config.ts        # Vite plugins (React, Tailwind) and the @ alias
 ```
+
+## Theme
+
+The site loads in light mode by default. The footer toggle switches between light (`.bright` on `<html>`) and dark. The automatic device-theme code is kept but disabled: set `FOLLOW_DEVICE_THEME` to `true` in `src/sections/Footer.tsx` and uncomment the inline script in `index.html` to turn it on.
 
 ## Styling
 
-Tailwind is imported in `src/index.css`:
-
-```css
-@import 'tailwindcss';
-```
-
-Utility classes are detected automatically across all source files, so no
-`tailwind.config.js` is needed. Customize the theme with the `@theme` block in
-`src/index.css`.
+Tailwind is imported in `src/index.css`. Utility classes are detected automatically across all source files, so no `tailwind.config.js` is needed. The font is Lexend, self-hosted from `public/fonts/lexend-latin.woff2`.

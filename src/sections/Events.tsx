@@ -1,30 +1,8 @@
 import { useEffect, useState } from 'react'
 import GlassFolder, { type ArtPreset } from '../components/ui/glass-folder-cards'
+import { EVENTS, type EventItem } from '../lib/events'
 import { navigateTo } from '../lib/navigation'
-import { scrollToTarget } from '../lib/smooth-scroll'
 
-type EventItem = {
-  name: string
-  category: string
-  date: string
-}
-
-const events: EventItem[] = [
-  // Pre-Events
-  { name: 'Empower Her', category: 'Pre-Event', date: '20 Jan 2027' },
-  { name: 'Idea Pitching', category: 'Pre-Event', date: '21 Jan 2027' },
-  { name: 'Gaming Events', category: 'Pre-Event', date: '21 Jan 2027' },
-  { name: 'We Shield Cyber', category: 'Pre-Event', date: '22 Jan 2027' },
-  // Main Day Events
-  { name: 'Project Exhibition', category: 'Main Day', date: '25 Jan 2027' },
-  { name: 'Panel Discussion', category: 'Main Day', date: '25 Jan 2027' },
-  { name: 'Mock Placement', category: 'Main Day', date: '25 Jan 2027' },
-  { name: 'Career Fair', category: 'Main Day', date: '25 Jan 2027' },
-  { name: 'Blood Donation', category: 'Main Day', date: '25 Jan 2027' },
-  { name: 'IT Quiz', category: 'Main Day', date: '25 Jan 2027' },
-  // Post Event
-  { name: 'Acoustic Night', category: 'Post Event', date: '25 Jan 2027' },
-]
 
 /** One shared tile recipe per theme, so every folder reads as part of the same set. */
 const FOLDER_ART: Record<'dark' | 'light', ArtPreset> = { dark: 'tile', light: 'tileLight' }
@@ -79,7 +57,7 @@ function Events() {
         </div>
 
         <ul className="mt-14 grid justify-items-center gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((event, index) => (
+          {EVENTS.map((event: EventItem, index: number) => (
             <li key={event.name}>
               <GlassFolder
                 label={event.name}
@@ -89,12 +67,8 @@ function Events() {
                 seed={3 + index * 7}
                 action="none"
                 width={folderWidth}
-                onRegister={() => scrollToTarget('#register')}
-                onNavigate={
-                  event.name === 'We Shield Cyber'
-                    ? (rect) => navigateTo('/weshieldcyber', rect)
-                    : undefined
-                }
+                onRegister={() => navigateTo(event.path)}
+                onNavigate={(rect) => navigateTo(event.path, rect)}
                 files={[{ name: event.name, meta: event.date }]}
               />
             </li>

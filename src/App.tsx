@@ -1,10 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import LoadingScreen from './components/LoadingScreen'
 import Nav from './components/Nav'
 import AsciiDitherMedia from './components/ui/background-ascii-dither'
 import { NAVIGATE_EVENT, type NavigateDetail } from './lib/navigation'
 import { startSmoothScroll, stopSmoothScroll } from './lib/smooth-scroll'
-import CyberPage from './pages/CyberPage'
+import AcousticNight from './pages/AcousticNight'
+import BloodDonation from './pages/BloodDonation'
+import CareerFair from './pages/CareerFair'
+import EmpowerHer from './pages/EmpowerHer'
+import GamingEvents from './pages/GamingEvents'
+import IdeaPitching from './pages/IdeaPitching'
+import ItQuiz from './pages/ItQuiz'
+import MockPlacement from './pages/MockPlacement'
+import PanelDiscussion from './pages/PanelDiscussion'
+import ProjectExhibition from './pages/ProjectExhibition'
+import WeShieldCyber from './pages/WeShieldCyber'
 import About from './sections/About'
 import Events from './sections/Events'
 import Faq from './sections/Faq'
@@ -12,6 +22,20 @@ import Footer from './sections/Footer'
 import Hero from './sections/Hero'
 import Legacy from './sections/Legacy'
 import Sponsors from './sections/Sponsors'
+
+const EVENT_PAGES: Record<string, ComponentType> = {
+  '/empowerher': EmpowerHer,
+  '/ideapitching': IdeaPitching,
+  '/gamingevents': GamingEvents,
+  '/weshieldcyber': WeShieldCyber,
+  '/projectexhibition': ProjectExhibition,
+  '/paneldiscussion': PanelDiscussion,
+  '/mockplacement': MockPlacement,
+  '/careerfair': CareerFair,
+  '/blooddonation': BloodDonation,
+  '/itquiz': ItQuiz,
+  '/acousticnight': AcousticNight,
+}
 
 function App() {
   // The page mounts and paints behind the first-load screen, so its images,
@@ -45,6 +69,11 @@ function App() {
     }
   }, [])
 
+  // Restore the base title when leaving an event page.
+  useEffect(() => {
+    if (!EVENT_PAGES[path]) document.title = 'IT Meet 2026'
+  }, [path])
+
   // The ASCII field sits in a pointer-events-none layer behind the page, so its
   // own pointermove cursor-resolve would never fire. Forward window moves to it.
   useEffect(() => {
@@ -68,7 +97,7 @@ function App() {
     }
   }, [])
 
-  const isCyber = path === '/weshieldcyber'
+  const EventPage = EVENT_PAGES[path]
 
   return (
     <div className="relative min-h-svh">
@@ -95,8 +124,8 @@ function App() {
       />
 
       <div className="relative z-10">
-        {isCyber ? (
-          <CyberPage />
+        {EventPage ? (
+          <EventPage />
         ) : (
           <>
             <Nav />
