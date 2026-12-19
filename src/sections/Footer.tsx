@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import HalftoneWordmarkFooter from '../components/ui/halftone-wordmark-footer'
 
 const socials = [
@@ -17,11 +17,13 @@ const pages = [
 ] as const
 
 function Footer() {
-  // Bright is the primary theme: <html class="bright"> ships in index.html, so
-  // the page paints blue before React mounts and the toggle switches to dark.
+  // The inline script in index.html sets the `bright` class from the device
+  // theme before first paint, so this reads the theme already on <html>.
   const [bright, setBright] = useState(() =>
     typeof document === 'undefined' ? true : document.documentElement.classList.contains('bright'),
   )
+  // Until the footer toggle is used, follow the device theme as it changes.
+  const touched = useRef(false)
 
   useEffect(() => {
     const root = document.documentElement
@@ -30,6 +32,20 @@ function Footer() {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (meta) meta.content = bright ? '#499ad6' : '#080a0c'
   }, [bright])
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = (e: MediaQueryListEvent) => {
+      if (!touched.current) setBright(!e.matches)
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const onToggle = (next: boolean) => {
+    touched.current = true
+    setBright(next)
+  }
 
   return (
     <HalftoneWordmarkFooter
@@ -55,7 +71,7 @@ function Footer() {
       height="clamp(460px, 62vw, 640px)"
       themeToggle
       bright={bright}
-      onBrightChange={setBright}
+      onBrightChange={onToggle}
     />
   )
 }

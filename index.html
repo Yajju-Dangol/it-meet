@@ -5,6 +5,20 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#499ad6" />
+    <!-- Pick the theme from the device before first paint: dark devices load
+         dark, light devices load bright. The footer toggle can change it later. -->
+    <script>
+      ;(function () {
+        try {
+          var dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+          var root = document.documentElement
+          root.classList.toggle('bright', !dark)
+          root.dataset.theme = dark ? 'dark' : 'light'
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.content = dark ? '#080a0c' : '#499ad6'
+        } catch (e) {}
+      })()
+    </script>
     <meta
       name="description"
       content="IT Meet 2026 — a national-level IT festival by Kathmandu University Computer Club. Competitions, workshops and talks in Dhulikhel, Nepal."
